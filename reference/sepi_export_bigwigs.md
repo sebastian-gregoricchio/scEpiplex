@@ -119,12 +119,12 @@ files <- sepi_export_bigwigs(sim[, sim$true_type == "cell"], group_by = "sample"
                              outdir = file.path(tempdir(), "tracks"), marks = "H3K27ac",
                              bin_size = 1000, min_cells = 5,
                              chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
-#> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpNLrZLJ/tracks/sample
+#> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpZtNq6O/tracks/sample
 files
 #>   group    mark                                         file n_cells
-#> 1    S1 H3K27ac /tmp/RtmpNLrZLJ/tracks/sample/S1__H3K27ac.bw      50
-#> 2    S2 H3K27ac /tmp/RtmpNLrZLJ/tracks/sample/S2__H3K27ac.bw      48
-#> 3    S3 H3K27ac /tmp/RtmpNLrZLJ/tracks/sample/S3__H3K27ac.bw      53
+#> 1    S1 H3K27ac /tmp/RtmpZtNq6O/tracks/sample/S1__H3K27ac.bw      50
+#> 2    S2 H3K27ac /tmp/RtmpZtNq6O/tracks/sample/S2__H3K27ac.bw      48
+#> 3    S3 H3K27ac /tmp/RtmpZtNq6O/tracks/sample/S3__H3K27ac.bw      53
 #>   n_fragments    scale
 #> 1       17164 58.26148
 #> 2       17488 57.18207
