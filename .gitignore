@@ -7,7 +7,6 @@
 .quarto
 /doc/
 /Meta/
-/docs/
 inst/doc
 *.Rproj
 *.zip$
