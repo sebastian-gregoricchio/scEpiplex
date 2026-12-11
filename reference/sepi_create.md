@@ -79,7 +79,8 @@ which also removes blacklisted bins.
 
 ``` r
 set.seed(1)
-bins <- paste0("chr1:", seq(0, 99e4, by = 1e4), "-", seq(1e4, 1e6, by = 1e4))
+starts <- seq.int(0L, 990000L, by = 10000L)
+bins <- paste0("chr1:", starts, "-", starts + 10000L)
 cells <- paste0("EXP|S", rep(1:2, each = 20), "|", 1:40)
 mk <- function() {
   Matrix::rsparsematrix(length(bins), length(cells), density = 0.2,
@@ -88,7 +89,9 @@ mk <- function() {
 }
 obj <- sepi_create(list(H3K27ac = mk(), H3K27me3 = mk()))
 #>   H3K27ac
-#> Error: unexpected region names, e.g. 'chr1:90000-1e+05' (expected 'chrom:start-end' or 'chrom-start-end').
+#>   H3K27me3
 table(obj$sample)
-#> Error: object 'obj' not found
+#> 
+#> S1 S2 
+#> 20 20 
 ```
