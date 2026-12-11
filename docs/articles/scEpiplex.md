@@ -52,23 +52,29 @@ sepi_marks(obj)
 ## Quality control
 
 [`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md)
-finds the depth groups of each sample (`d1` lowest) and suggests which
-ones are cells, from how much of their signal falls in the bins that
-carry each mark’s signal in the top group. It removes nothing.
+finds the depth groups of each sample and suggests which ones are cells,
+from how much of their signal falls in the bins that carry each mark’s
+signal in the top group. It removes nothing. The groups are numbered by
+depth within each sample, from `d1` (fewest counts) upwards. `tail`
+holds the barcodes with far more counts than the cells, usually doublets
+or clumps. A group’s number says where it sits, not whether it is cells:
+that is what the suggestion decides.
 
 ``` r
 
 obj <- sepi_qc(obj)
 #>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
-#>     S1          d1 221     FALSE       0        0        0       0       0
-#>     S1          d2 188      TRUE       1        1        1       1       1
-#>     S2          d1 257     FALSE       0        0        0       0       0
-#>     S2          d2 171      TRUE       1        1        1       1       1
+#>     S1          d1 116     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S1          d2 102      TRUE    0.99     1.03     0.95    0.99    1.01
+#>     S1          d3 191      TRUE    1.00     1.00     1.00    1.00    1.00
+#>     S2          d1 250     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S2          d2 178      TRUE    1.00     1.00     1.00    1.00    1.00
 #>  H3K9me3
-#>        0
-#>        1
-#>        0
-#>        1
+#>     0.00
+#>     0.99
+#>     1.00
+#>     0.00
+#>     1.00
 sepi_plot_depth(obj)
 ```
 
@@ -81,8 +87,8 @@ keep; here we take the suggestion and subset.
 
 obj <- sepi_select_cells(obj, keep = "suggested")
 #>  group   n n_pass
-#>     S1 409    188
-#>     S2 428    171
+#>     S1 409    293
+#>     S2 428    178
 obj <- obj[, obj$qc_pass]
 ```
 
@@ -156,9 +162,9 @@ sessionInfo()
 #> loaded via a namespace (and not attached):
 #>   [1] bitops_1.1-0             pbapply_1.7-5            gridExtra_2.3.1         
 #>   [4] rlang_1.3.0              magrittr_2.0.5           RcppAnnoy_0.0.23        
-#>   [7] otel_0.2.0               ggridges_0.5.7           matrixStats_1.5.0       
+#>   [7] otel_0.2.0               matrixStats_1.5.0        ggridges_0.5.7          
 #>  [10] compiler_4.6.1           reshape2_1.4.5           png_0.1-9               
-#>  [13] systemfonts_1.3.5        vctrs_0.7.3              stringr_1.6.0           
+#>  [13] systemfonts_1.3.5        vctrs_0.7.4              stringr_1.6.0           
 #>  [16] pkgconfig_2.0.3          crayon_1.5.3             fastmap_1.2.0           
 #>  [19] XVector_0.52.0           labeling_0.4.3           Rsamtools_2.30.1        
 #>  [22] rmarkdown_2.32           UCSC.utils_1.8.0         ragg_1.5.2              
@@ -167,31 +173,30 @@ sessionInfo()
 #>  [31] rhdf5filters_1.24.1      Rhdf5lib_2.0.0           BiocParallel_1.48.0     
 #>  [34] irlba_2.3.7              parallel_4.6.1           cluster_2.1.8.3         
 #>  [37] ica_1.0-3                R6_2.6.1                 bslib_0.12.0            
-#>  [40] stringi_1.8.9            RColorBrewer_1.1-3       parallelly_1.48.0       
+#>  [40] stringi_1.8.9            RColorBrewer_1.1-3       parallelly_1.50.0       
 #>  [43] scattermore_1.2          GenomicRanges_1.66.0     jquerylib_0.1.4         
 #>  [46] Rcpp_1.1.2               Seqinfo_1.2.0            RcppRoll_0.4.0          
-#>  [49] knitr_1.52               future.apply_1.20.2      R.utils_2.13.0          
-#>  [52] sctransform_0.4.3        IRanges_2.48.0           igraph_2.3.4            
-#>  [55] Matrix_1.7-6             tidyselect_1.2.1         rstudioapi_0.19.0       
-#>  [58] dichromat_2.0-1          yaml_2.3.12              codetools_0.2-20        
-#>  [61] listenv_1.0.0            plyr_1.8.9               lattice_0.23-1          
-#>  [64] tibble_3.3.1             withr_3.0.3              S7_1.0.0                
-#>  [67] evaluate_1.0.5           Rtsne_0.17               fastDummies_1.7.6       
-#>  [70] future_1.75.0            desc_1.4.3               Biostrings_2.80.2       
-#>  [73] pillar_1.11.1            MatrixGenerics_1.24.0    Seurat_6.0.1            
-#>  [76] KernSmooth_2.23-27       stats4_4.6.1             generics_0.1.4          
-#>  [79] RcppHNSW_0.7.0           sp_2.2-3                 S4Vectors_0.52.1        
-#>  [82] ggplot2_4.0.5            sparseMatrixStats_1.24.0 scales_1.4.0            
-#>  [85] globals_0.19.1           glue_1.8.1               tools_4.6.1             
-#>  [88] data.table_1.18.6.1      RSpectra_0.16-2          RANN_2.6.3              
-#>  [91] fs_2.1.0                 dotCall64_1.2            fastmatch_1.1-8         
-#>  [94] cowplot_1.2.0            rhdf5_2.56.1             grid_4.6.1              
-#>  [97] tidyr_1.3.2              patchwork_1.3.2          cli_3.6.6               
-#> [100] textshaping_1.1.0        spam_2.11-4              dplyr_1.2.1             
-#> [103] uwot_0.2.5               gtable_0.3.6             pls_2.9-0               
-#> [106] R.methodsS3_1.8.2        sass_0.5.0               digest_0.6.39           
-#> [109] progressr_1.1.0          BiocGenerics_0.60.0      ggrepel_0.9.8           
-#> [112] htmlwidgets_1.6.4        SeuratObject_5.4.0       farver_2.1.2            
-#> [115] htmltools_0.5.9          pkgdown_2.2.1            R.oo_1.27.1             
-#> [118] lifecycle_1.0.5          httr_1.4.9               MASS_7.3-66
+#>  [49] knitr_1.52               future.apply_1.21.0      sctransform_0.4.3       
+#>  [52] IRanges_2.48.0           igraph_2.3.4             Matrix_1.7-6            
+#>  [55] tidyselect_1.2.1         rstudioapi_0.19.0        dichromat_2.0-1         
+#>  [58] yaml_2.3.12              codetools_0.2-20         listenv_1.1.0           
+#>  [61] plyr_1.8.9               lattice_0.23-1           tibble_3.3.1            
+#>  [64] withr_3.0.3              S7_1.0.1                 evaluate_1.0.5          
+#>  [67] Rtsne_0.17               future_1.83.0            fastDummies_1.7.6       
+#>  [70] desc_1.4.3               Biostrings_2.80.2        pillar_1.11.1           
+#>  [73] MatrixGenerics_1.24.0    Seurat_6.0.1             KernSmooth_2.23-27      
+#>  [76] stats4_4.6.1             generics_0.1.4           RcppHNSW_0.7.0          
+#>  [79] sp_2.2-4                 S4Vectors_0.52.1         ggplot2_4.0.5           
+#>  [82] sparseMatrixStats_1.24.0 scales_1.4.0             globals_0.20.0          
+#>  [85] glue_1.8.1               tools_4.6.1              data.table_1.18.6.1     
+#>  [88] RSpectra_0.16-2          RANN_2.6.3               fs_2.1.0                
+#>  [91] dotCall64_1.2            fastmatch_1.1-8          cowplot_1.2.0           
+#>  [94] rhdf5_2.56.1             grid_4.6.1               tidyr_1.3.2             
+#>  [97] patchwork_1.3.2          cli_3.6.6                textshaping_1.1.0       
+#> [100] spam_2.11-4              dplyr_1.2.1              uwot_0.2.5              
+#> [103] gtable_0.3.6             pls_2.9-0                sass_0.5.0              
+#> [106] digest_0.6.39            progressr_1.1.0          BiocGenerics_0.60.0     
+#> [109] ggrepel_0.9.8            htmlwidgets_1.6.4        SeuratObject_5.4.0      
+#> [112] farver_2.1.2             htmltools_0.5.9          pkgdown_2.2.1           
+#> [115] lifecycle_1.0.5          httr_1.4.9               MASS_7.3-66
 ```

@@ -58,8 +58,8 @@ that you accept or change with <code><a href="sepi_select_cells.html">sepi_selec
 <span>  group_by <span class="op">=</span> <span class="st">"sample"</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"density"</span>, <span class="st">"gmm"</span><span class="op">)</span>,</span>
 <span>  min_mode_frac <span class="op">=</span> <span class="fl">0.02</span>,</span>
-<span>  bw_adjust <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  valley_ratio <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  bw_adjust <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>  valley_ratio <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  top_frac <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  mad_k <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  marks <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -92,7 +92,10 @@ that you accept or change with <code><a href="sepi_select_cells.html">sepi_selec
 
 
 <dt id="arg-bw-adjust">bw_adjust<a class="anchor" aria-label="anchor" href="#arg-bw-adjust"></a></dt>
-<dd><p>Bandwidth multiplier of the density estimate (<code>method = "density"</code>).</p></dd>
+<dd><p>Bandwidth multiplier of the density estimate (<code>method = "density"</code>).
+Below 1 the density follows the data more closely, so close peaks (background
+and shallow cells) are separated; a peak split in two is harmless, since both
+halves get the same enrichment and the same suggestion.</p></dd>
 
 
 <dt id="arg-valley-ratio">valley_ratio<a class="anchor" aria-label="anchor" href="#arg-valley-ratio"></a></dt>
@@ -169,26 +172,31 @@ group only, everything is suggested, with a warning.</p>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">sepi_qc</span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Scoring enrichment for 6 marks</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Depth groups, barcodes, suggestion and scaled enrichment per mark:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S1          d1  99     FALSE       0        0        0       0       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S1          d2  67      TRUE       1        1        1       1       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S2          d1  87     FALSE       0        0        0       0       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S2          d2  85      TRUE       1        1        1       1       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S3          d1 103     FALSE       0        0        0       0       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S3          d2  78      TRUE       1        1        1       1       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  group depth_group  n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S1          d1 71     FALSE    0.00     0.00     0.00    0.00    0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S1          d2 28      TRUE    0.97     0.93     1.14    0.99    0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S1          d3 67      TRUE    1.00     1.00     1.00    1.00    1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S2          d1 91     FALSE    0.00     0.00     0.00    0.00    0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S2          d2 81      TRUE    1.00     1.00     1.00    1.00    1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S3          d1 53     FALSE    0.00     0.00     0.00    0.00    0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S3          d2 50      TRUE    0.93     0.93     0.77    0.85    0.92</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S3          d3 78      TRUE    1.00     1.00     1.00    1.00    1.00</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  H3K9me3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.93</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1.00</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Next: sepi_select_cells(object, keep = ...), e.g. keep = "suggested" or keep = c("d2", "d3").</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">qc_depth_group</span>, <span class="va">sim</span><span class="op">$</span><span class="va">true_type</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        background cell doublet</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   d1          172  117       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   d2            0  199      31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   d1          162   53       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   d2           10  135      14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   d3            0  128      17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   tail          0    0       0</span>
 </code></pre></div>
     </div>

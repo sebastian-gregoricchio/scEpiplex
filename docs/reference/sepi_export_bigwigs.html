@@ -148,28 +148,33 @@ cells, fragments, scale factor).</p>
 This keeps differences in mark composition between groups (e.g. a cluster
 with a larger share of H3K27ac). The fragment files are read twice;</p></li>
 <li><p><code>"per_cell"</code>: divided by the number of cells: the average signal per cell.</p></li>
-</ul><p>Fragments are counted once per line. Chromosome names of the fragment files,
+</ul><p>Writing bigWig files relies on rtracklayer, whose bigWig support does not
+work on Windows; use Linux or macOS for this step.</p>
+<p>Fragments are counted once per line. Chromosome names of the fragment files,
 <code>chrom_sizes</code> and <code>blacklist</code> are converted to the object's style (<code>chr1</code> or
 <code>1</code>) when they differ.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sim_bw"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sepi_simulate.html">sepi_simulate</a></span><span class="op">(</span>n_barcodes <span class="op">=</span> <span class="fl">300</span>, outdir <span class="op">=</span> <span class="va">dir</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sepi_add_epidex_fragments.html">sepi_add_epidex_fragments</a></span><span class="op">(</span><span class="va">sim</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu">sepi_export_bigwigs</span><span class="op">(</span><span class="va">sim</span><span class="op">[</span>, <span class="va">sim</span><span class="op">$</span><span class="va">true_type</span> <span class="op">==</span> <span class="st">"cell"</span><span class="op">]</span>, group_by <span class="op">=</span> <span class="st">"sample"</span>,</span></span>
-<span class="r-in"><span>                             outdir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"tracks"</span><span class="op">)</span>, marks <span class="op">=</span> <span class="st">"H3K27ac"</span>,</span></span>
-<span class="r-in"><span>                             bin_size <span class="op">=</span> <span class="fl">1000</span>, min_cells <span class="op">=</span> <span class="fl">5</span>,</span></span>
-<span class="r-in"><span>                             chrom_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="fl">20e6</span>, chr2 <span class="op">=</span> <span class="fl">20e6</span>, chr3 <span class="op">=</span> <span class="fl">20e6</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpluJhOM/tracks/sample</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># rtracklayer's bigWig support does not work on Windows</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="va">.Platform</span><span class="op">$</span><span class="va">OS.type</span> <span class="op">!=</span> <span class="st">"windows"</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sim_bw"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sepi_simulate.html">sepi_simulate</a></span><span class="op">(</span>n_barcodes <span class="op">=</span> <span class="fl">300</span>, outdir <span class="op">=</span> <span class="va">dir</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sepi_add_epidex_fragments.html">sepi_add_epidex_fragments</a></span><span class="op">(</span><span class="va">sim</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">files</span> <span class="op">&lt;-</span> <span class="fu">sepi_export_bigwigs</span><span class="op">(</span><span class="va">sim</span><span class="op">[</span>, <span class="va">sim</span><span class="op">$</span><span class="va">true_type</span> <span class="op">==</span> <span class="st">"cell"</span><span class="op">]</span>, group_by <span class="op">=</span> <span class="st">"sample"</span>,</span></span>
+<span class="r-in"><span>                               outdir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"tracks"</span><span class="op">)</span>, marks <span class="op">=</span> <span class="st">"H3K27ac"</span>,</span></span>
+<span class="r-in"><span>                               bin_size <span class="op">=</span> <span class="fl">1000</span>, min_cells <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>                               chrom_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="fl">20e6</span>, chr2 <span class="op">=</span> <span class="fl">20e6</span>, chr3 <span class="op">=</span> <span class="fl">20e6</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">files</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpDAyYDp/tracks/sample</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>replacing previous import ‘BiocGenerics::detail’ by ‘Biostrings::detail’ when loading ‘GenomicAlignments’</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>replacing previous import ‘BiocGenerics::detail’ by ‘Biostrings::detail’ when loading ‘cigarillo’</span>
-<span class="r-in"><span><span class="va">files</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   group    mark                                         file n_cells</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    S1 H3K27ac /tmp/RtmpluJhOM/tracks/sample/S1__H3K27ac.bw      50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    S2 H3K27ac /tmp/RtmpluJhOM/tracks/sample/S2__H3K27ac.bw      48</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    S3 H3K27ac /tmp/RtmpluJhOM/tracks/sample/S3__H3K27ac.bw      53</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    S1 H3K27ac /tmp/RtmpDAyYDp/tracks/sample/S1__H3K27ac.bw      50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    S2 H3K27ac /tmp/RtmpDAyYDp/tracks/sample/S2__H3K27ac.bw      48</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    S3 H3K27ac /tmp/RtmpDAyYDp/tracks/sample/S3__H3K27ac.bw      53</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_fragments    scale</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       17164 58.26148</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2       17488 57.18207</span>

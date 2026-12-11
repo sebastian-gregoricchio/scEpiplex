@@ -102,20 +102,71 @@ background.</p>
 <code>min_mode_frac</code> (default 2%): a group must hold at least
 this share of the sample’s barcodes;</li>
 <li>
-<code>valley_ratio</code> (default 0.8): the minimum between two
-peaks must be clearly lower than the smaller peak, otherwise the two are
-one group.</li>
+<code>valley_ratio</code> (default 0.9): the minimum between two
+peaks must be lower than this fraction of the smaller peak, otherwise
+the two are one group.</li>
 </ul>
-<p>If the density method splits one broad peak or merges two, try
-<code>bw_adjust</code> (lower = finer) or <code>method = "gmm"</code>
-(Gaussian mixture, needs mclust).</p>
+<p>The density is smoothed less than R’s default
+(<code>bw_adjust = 0.6</code>), because close peaks (background and
+shallow cells) merge otherwise. A peak split in two does no harm: both
+halves get the same enrichment and the same suggestion. If two peaks
+still merge, lower <code>bw_adjust</code>; if a peak splits into many,
+raise it; or try <code>method = "gmm"</code> (Gaussian mixture, needs
+mclust).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">cells_mid</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">bg_mid</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_depth.html">sepi_plot_depth</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/depth-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
-<p>The barcodes above median + 3 MAD of the kept groups form the
-<code>tail</code>: doublets and clumps.</p>
+<p>Each colour is a depth group, and the dashed lines are the cuts
+between them.</p>
+</div>
+<div class="section level2">
+<h2 id="what-d1-d2-and-tail-mean">What <code>d1</code>, <code>d2</code>, … and <code>tail</code>
+mean<a class="anchor" aria-label="anchor" href="#what-d1-d2-and-tail-mean"></a>
+</h2>
+<p><code><a href="../reference/sepi_qc.html">sepi_qc()</a></code> puts every barcode in a depth group, stored in
+the metadata column <code>qc_depth_group</code>:</p>
+<ul>
+<li>
+<strong><code>d1</code>, <code>d2</code>, <code>d3</code>,
+…</strong> are the peaks found in the sample’s depth distribution,
+numbered from the lowest depth upwards: <code>d1</code> holds the
+barcodes with the fewest counts. The group with the highest number is
+the sample’s <strong>top group</strong>, which serves as the reference
+for the enrichment (next section).</li>
+<li>
+<strong><code>tail</code></strong> holds the barcodes above the tail
+cut: median + 3 x MAD (<code>mad_k</code>) of log10 counts, computed
+over the groups suggested as cells. These barcodes have far more reads
+than a typical cell, as doublets and clumps of nuclei do, and they are
+never suggested.</li>
+</ul>
+<p>A group’s number says only where it sits on the depth axis, not what
+it is. Whether a group is made of cells is decided by its enrichment,
+not by its rank. The groups are found in each sample separately, so two
+samples can have a different number of groups, and <code>d2</code> of
+one sample need not be the same kind of group as <code>d2</code> of
+another. The metadata column <code>qc_suggested</code> is
+<code>TRUE</code> for the barcodes of the groups suggested as cells.</p>
+<p>How many barcodes fell in each group, per sample, and which simulated
+tier each group’s barcodes come from:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">sample</span>, <span class="va">a</span><span class="op">$</span><span class="va">qc_depth_group</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     </span></span>
+<span><span class="co">#&gt;       d1  d2  d3 tail</span></span>
+<span><span class="co">#&gt;   S1 176 132 285    0</span></span>
+<span><span class="co">#&gt;   S2 175 124 275    0</span></span>
+<span><span class="co">#&gt;   S3 156 136 286    0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>depth_group <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">qc_depth_group</span>, simulated <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">true_tier</span><span class="op">)</span></span>
+<span><span class="co">#&gt;            simulated</span></span>
+<span><span class="co">#&gt; depth_group background doublet high mid</span></span>
+<span><span class="co">#&gt;        d1          491       0    0  16</span></span>
+<span><span class="co">#&gt;        d2           26       0   12 354</span></span>
+<span><span class="co">#&gt;        d3            0     100  722  24</span></span>
+<span><span class="co">#&gt;        tail          0       0    0   0</span></span></code></pre></div>
+<p>With real data there is no truth column: the enrichment, composition
+and per-cell statistics below are what tell the groups apart.</p>
 </div>
 <div class="section level2">
 <h2 id="enrichment-is-a-group-made-of-cells">Enrichment: is a group made of cells?<a class="anchor" aria-label="anchor" href="#enrichment-is-a-group-made-of-cells"></a>
@@ -126,34 +177,40 @@ reads. For each mark, <code><a href="../reference/sepi_qc.html">sepi_qc()</a></c
 the top group’s pseudobulk (defined on one half of the top group and
 scored on the other, so the top group does not score itself) and
 measures each barcode’s share of counts in them.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_plot_enrichment.html">sepi_plot_enrichment</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"enrichment_H3K4me3"</span>, <span class="st">"enrichment_H3K27me3"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/enrichment-cells-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 <p>When the middle tier is cells, it scores like the top tier in every
 mark. When it is background, it scores like the lowest group:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_plot_enrichment.html">sepi_plot_enrichment</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"enrichment_H3K4me3"</span>, <span class="st">"enrichment_H3K27me3"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/enrichment-bg-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 <p>The suggestion scales each group’s median between the lowest (0) and
 the top group (1) and keeps the groups at 0.5 or more in the majority of
 marks:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_misc.html">sepi_misc</a></span><span class="op">(</span><span class="va">a</span>, <span class="st">"qc"</span><span class="op">)</span><span class="op">$</span><span class="va">suggestion</span></span>
 <span><span class="co">#&gt;   group depth_group   n suggested                                   reason</span></span>
-<span><span class="co">#&gt; 1    S1          d1 308     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
-<span><span class="co">#&gt; 2    S1          d2 285      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
-<span><span class="co">#&gt; 3    S2          d1 299     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
-<span><span class="co">#&gt; 4    S2          d2 275      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
-<span><span class="co">#&gt; 5    S3          d1 290     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
-<span><span class="co">#&gt; 6    S3          d2 288      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 1    S1          d1 176     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 2    S1          d2 132      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 3    S1          d3 285      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 4    S2          d1 175     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 5    S2          d2 124      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 6    S2          d3 275      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 7    S3          d1 156     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 8    S3          d2 136      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 9    S3          d3 286      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
 <span><span class="fu"><a href="../reference/sepi_misc.html">sepi_misc</a></span><span class="op">(</span><span class="va">b</span>, <span class="st">"qc"</span><span class="op">)</span><span class="op">$</span><span class="va">suggestion</span></span>
 <span><span class="co">#&gt;   group depth_group   n suggested                                   reason</span></span>
-<span><span class="co">#&gt; 1    S1          d1 308     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
-<span><span class="co">#&gt; 2    S1          d2 285      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
-<span><span class="co">#&gt; 3    S2          d1 299     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
-<span><span class="co">#&gt; 4    S2          d2 275      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
-<span><span class="co">#&gt; 5    S3          d1 290     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
-<span><span class="co">#&gt; 6    S3          d2 288      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    S1          d1 176     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 2    S1          d2 132     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 3    S1          d3 285      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 4    S2          d1 175     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 5    S2          d2 124     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 6    S2          d3 275      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span>
+<span><span class="co">#&gt; 7    S3          d1 156     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 8    S3          d2 136     FALSE scaled enrichment &gt;= 0.5 in 0 of 6 marks</span></span>
+<span><span class="co">#&gt; 9    S3          d3 286      TRUE scaled enrichment &gt;= 0.5 in 6 of 6 marks</span></span></code></pre></div>
 <p>Sharp marks (H3K4me3, H3K27ac) separate the groups most clearly;
 broad marks (H3K27me3, H3K9me3) less. If the sharp marks disagree with
 the broad ones, look at the plots before accepting.</p>
@@ -166,7 +223,7 @@ nuclei with less DNA has the same composition as the top group, only
 noisier. Pieces of nuclei or ambient DNA tend to be skewed. Differences
 between samples that hold in every group are properties of the samples,
 not of depth.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_plot_composition.html">sepi_plot_composition</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/composition-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 </div>
@@ -178,49 +235,67 @@ whose two ends carry the same mark) and wells. They are diagnostics, not
 part of the suggestion: a group with a much higher blacklisted fraction
 or duplication rate deserves a look, and depth groups concentrated in a
 few wells point to a technical cause.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_plot_cell_stats.html">sepi_plot_cell_stats</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/stats-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_plot_wells.html">sepi_plot_wells</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/stats-2.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="deciding">Deciding<a class="anchor" aria-label="anchor" href="#deciding"></a>
 </h2>
-<p>Accept the suggestion, or state your own choice:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Accept the suggestion, or state your own choice.
+<code><a href="../reference/sepi_select_cells.html">sepi_select_cells()</a></code> writes the choice to
+<code>qc_pass</code> (keep or not) and the reason to
+<code>qc_reason</code>:</p>
+<ul>
+<li>
+<code>pass</code>: kept;</li>
+<li>
+<code>group_not_kept</code>: in a depth group you did not keep;</li>
+<li>
+<code>below_cut</code>: under your own lower cut (with
+<code>cuts =</code>);</li>
+<li>
+<code>tail</code>: above the tail cut, recomputed on the groups you
+kept;</li>
+<li>
+<code>zero_counts</code>: no counts in at least one mark. These are
+always removed, because the per-mark LSI needs counts in every
+mark.</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">a</span>, keep <span class="op">=</span> <span class="st">"suggested"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group   n n_pass</span></span>
-<span><span class="co">#&gt;     S1 593    285</span></span>
-<span><span class="co">#&gt;     S2 574    274</span></span>
-<span><span class="co">#&gt;     S3 578    287</span></span>
+<span><span class="co">#&gt;     S1 593    417</span></span>
+<span><span class="co">#&gt;     S2 574    399</span></span>
+<span><span class="co">#&gt;     S3 578    422</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">qc_reason</span>, <span class="va">a</span><span class="op">$</span><span class="va">true_type</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 </span></span>
 <span><span class="co">#&gt;                  background cell doublet</span></span>
-<span><span class="co">#&gt;   group_not_kept        517  380       0</span></span>
-<span><span class="co">#&gt;   pass                    0  746     100</span></span>
-<span><span class="co">#&gt;   tail                    0    2       0</span></span>
+<span><span class="co">#&gt;   group_not_kept        491   16       0</span></span>
+<span><span class="co">#&gt;   pass                   26 1112     100</span></span>
 <span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">b</span>, keep <span class="op">=</span> <span class="st">"suggested"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group   n n_pass</span></span>
 <span><span class="co">#&gt;     S1 593    285</span></span>
 <span><span class="co">#&gt;     S2 574    274</span></span>
-<span><span class="co">#&gt;     S3 578    287</span></span>
+<span><span class="co">#&gt;     S3 578    285</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">qc_reason</span>, <span class="va">b</span><span class="op">$</span><span class="va">true_type</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 </span></span>
 <span><span class="co">#&gt;                  background cell doublet</span></span>
-<span><span class="co">#&gt;   group_not_kept        885   12       0</span></span>
-<span><span class="co">#&gt;   pass                   26  720     100</span></span>
+<span><span class="co">#&gt;   group_not_kept        887   12       0</span></span>
+<span><span class="co">#&gt;   pass                   24  720     100</span></span>
 <span><span class="co">#&gt;   tail                    0    2       0</span></span>
 <span></span>
-<span><span class="co"># your own groups, per sample if needed</span></span>
+<span><span class="co"># your own groups, per sample if needed (here only d3 in every sample)</span></span>
 <span><span class="va">b2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">b</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>S1 <span class="op">=</span> <span class="st">"d3"</span>, S2 <span class="op">=</span> <span class="st">"d3"</span>, S3 <span class="op">=</span> <span class="st">"d3"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co"># or your own cuts on the counts</span></span>
 <span><span class="va">b3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">b</span>, cuts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>S1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="fl">20000</span><span class="op">)</span>, S2 <span class="op">=</span> <span class="fl">1500</span>, S3 <span class="op">=</span> <span class="fl">1500</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="../reference/sepi_plot_depth.html">sepi_plot_depth()</a></code> now shows the applied cuts as solid
 lines next to the suggested dashed ones.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_plot_depth.html">sepi_plot_depth</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/applied-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 </div>
@@ -232,22 +307,23 @@ follows depth, cells cluster by depth. <code><a href="../reference/sepi_check_mi
 flags clusters made mostly of lower-depth cells, and
 <code><a href="../reference/sepi_plot_depth_cor.html">sepi_plot_depth_cor()</a></code> shows which components were left
 out.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">[</span>, <span class="va">a</span><span class="op">$</span><span class="va">qc_pass</span><span class="op">]</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_lsi.html">sepi_lsi</a></span><span class="op">(</span><span class="va">a</span>, n <span class="op">=</span> <span class="fl">30</span>, max_dims <span class="op">=</span> <span class="fl">20</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_wnn.html">sepi_wnn</a></span><span class="op">(</span><span class="va">a</span>, resolution <span class="op">=</span> <span class="fl">0.5</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sepi_check_mixing.html">sepi_check_mixing</a></span><span class="op">(</span><span class="va">a</span>, cluster_col <span class="op">=</span> <span class="st">"wnn_res.0.5"</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt;   cluster   n frac_not_top flagged</span></span>
-<span><span class="co">#&gt; 1       0 291            0   FALSE</span></span>
-<span><span class="co">#&gt; 2       1 289            0   FALSE</span></span>
-<span><span class="co">#&gt; 3       2 266            0   FALSE</span></span>
+<span><span class="co">#&gt; 1       0 411        0.311   FALSE</span></span>
+<span><span class="co">#&gt; 2       1 407        0.305   FALSE</span></span>
+<span><span class="co">#&gt; 3       2 369        0.309   FALSE</span></span>
+<span><span class="co">#&gt; 4       3  51        0.510   FALSE</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_mixing.html">sepi_plot_mixing</a></span><span class="op">(</span><span class="va">a</span>, cluster_col <span class="op">=</span> <span class="st">"wnn_res.0.5"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="qc-criteria_files/figure-html/mixing-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 <p>If a cluster is flagged: check the depth-correlation plot (a second
 component above the threshold can be dropped with
 <code>sepi_lsi(..., dims = list(&lt;mark&gt; = 3:30))</code>), or drop
 the lower group.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -279,7 +355,7 @@ the lower group.</p>
 <span><span class="co">#&gt;   [4] rlang_1.3.0              magrittr_2.0.5           RcppAnnoy_0.0.23        </span></span>
 <span><span class="co">#&gt;   [7] otel_0.2.0               matrixStats_1.5.0        ggridges_0.5.7          </span></span>
 <span><span class="co">#&gt;  [10] compiler_4.6.1           reshape2_1.4.5           png_0.1-9               </span></span>
-<span><span class="co">#&gt;  [13] systemfonts_1.3.5        vctrs_0.7.3              stringr_1.6.0           </span></span>
+<span><span class="co">#&gt;  [13] systemfonts_1.3.5        vctrs_0.7.4              stringr_1.6.0           </span></span>
 <span><span class="co">#&gt;  [16] pkgconfig_2.0.3          crayon_1.5.3             fastmap_1.2.0           </span></span>
 <span><span class="co">#&gt;  [19] XVector_0.52.0           labeling_0.4.3           Rsamtools_2.30.1        </span></span>
 <span><span class="co">#&gt;  [22] rmarkdown_2.32           UCSC.utils_1.8.0         ragg_1.5.2              </span></span>
@@ -288,20 +364,20 @@ the lower group.</p>
 <span><span class="co">#&gt;  [31] BiocParallel_1.48.0      irlba_2.3.7              parallel_4.6.1          </span></span>
 <span><span class="co">#&gt;  [34] cluster_2.1.8.3          R6_2.6.1                 ica_1.0-3               </span></span>
 <span><span class="co">#&gt;  [37] bslib_0.12.0             stringi_1.8.9            RColorBrewer_1.1-3      </span></span>
-<span><span class="co">#&gt;  [40] parallelly_1.48.0        scattermore_1.2          GenomicRanges_1.66.0    </span></span>
+<span><span class="co">#&gt;  [40] parallelly_1.50.0        scattermore_1.2          GenomicRanges_1.66.0    </span></span>
 <span><span class="co">#&gt;  [43] jquerylib_0.1.4          Rcpp_1.1.2               Seqinfo_1.2.0           </span></span>
-<span><span class="co">#&gt;  [46] RcppRoll_0.4.0           knitr_1.52               future.apply_1.20.2     </span></span>
+<span><span class="co">#&gt;  [46] RcppRoll_0.4.0           knitr_1.52               future.apply_1.21.0     </span></span>
 <span><span class="co">#&gt;  [49] sctransform_0.4.3        IRanges_2.48.0           Matrix_1.7-6            </span></span>
 <span><span class="co">#&gt;  [52] igraph_2.3.4             tidyselect_1.2.1         rstudioapi_0.19.0       </span></span>
 <span><span class="co">#&gt;  [55] dichromat_2.0-1          yaml_2.3.12              codetools_0.2-20        </span></span>
-<span><span class="co">#&gt;  [58] listenv_1.0.0            plyr_1.8.9               lattice_0.23-1          </span></span>
-<span><span class="co">#&gt;  [61] tibble_3.3.1             withr_3.0.3              S7_1.0.0                </span></span>
-<span><span class="co">#&gt;  [64] evaluate_1.0.5           Rtsne_0.17               future_1.75.0           </span></span>
+<span><span class="co">#&gt;  [58] listenv_1.1.0            plyr_1.8.9               lattice_0.23-1          </span></span>
+<span><span class="co">#&gt;  [61] tibble_3.3.1             withr_3.0.3              S7_1.0.1                </span></span>
+<span><span class="co">#&gt;  [64] evaluate_1.0.5           Rtsne_0.17               future_1.83.0           </span></span>
 <span><span class="co">#&gt;  [67] fastDummies_1.7.6        desc_1.4.3               Biostrings_2.80.2       </span></span>
 <span><span class="co">#&gt;  [70] pillar_1.11.1            MatrixGenerics_1.24.0    Seurat_6.0.1            </span></span>
 <span><span class="co">#&gt;  [73] KernSmooth_2.23-27       stats4_4.6.1             generics_0.1.4          </span></span>
-<span><span class="co">#&gt;  [76] RcppHNSW_0.7.0           sp_2.2-3                 S4Vectors_0.52.1        </span></span>
-<span><span class="co">#&gt;  [79] sparseMatrixStats_1.24.0 scales_1.4.0             globals_0.19.1          </span></span>
+<span><span class="co">#&gt;  [76] RcppHNSW_0.7.0           sp_2.2-4                 S4Vectors_0.52.1        </span></span>
+<span><span class="co">#&gt;  [79] sparseMatrixStats_1.24.0 scales_1.4.0             globals_0.20.0          </span></span>
 <span><span class="co">#&gt;  [82] glue_1.8.1               tools_4.6.1              data.table_1.18.6.1     </span></span>
 <span><span class="co">#&gt;  [85] RSpectra_0.16-2          RANN_2.6.3               fs_2.1.0                </span></span>
 <span><span class="co">#&gt;  [88] dotCall64_1.2            fastmatch_1.1-8          cowplot_1.2.0           </span></span>

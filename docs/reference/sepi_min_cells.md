@@ -5,8 +5,9 @@ the same profile, for growing n. For each group, mark, bin size and n
 (up to half the group), `n_pairs` pairs of non-overlapping n-cell sets
 are drawn and summed into pseudobulks, and three metrics are computed:
 
-- **reproducibility**: Pearson correlation of log1p CPM between the two
-  pseudobulks, over the bins with counts in the whole group;
+- **reproducibility**: Pearson correlation between the two pseudobulks
+  of log1p(counts / mean counts per bin), over the bins with counts in
+  the whole group;
 
 - **recall**: share of the whole group's top `top_frac` bins that are
   also in the top `top_frac` of an n-cell pseudobulk;

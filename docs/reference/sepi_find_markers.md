@@ -116,28 +116,19 @@ sim <- sepi_lsi(sim, n = 20, max_dims = 15, verbose = FALSE)
 #> Warning: Some features contain 0 total counts
 mk <- sepi_find_markers(sim, group_by = "true_state", marks = c("H3K27ac", "H3K4me3"))
 #> Testing 3 group(s) in 2 marks
-#> For a (much!) faster implementation of the Wilcoxon Rank Sum Test,
-#> (default method for FindMarkers) please install the presto package
-#> --------------------------------------------
-#> install.packages('devtools')
-#> devtools::install_github('immunogenomics/presto')
-#> --------------------------------------------
-#> After installation of presto, Seurat will automatically use the more 
-#> efficient implementation (no further action necessary).
-#> This message will be shown once per session
 head(mk$markers)
 #>    group    mark                 region   log2FC pct_in pct_out        p_val
-#> 1 state1 H3K27ac   chr2-6630001-6640000 6.790275  0.774   0.007 1.770414e-30
-#> 2 state1 H3K4me3 chr3-16020001-16030000 5.068934  0.726   0.022 3.020403e-26
-#> 3 state1 H3K4me3 chr3-12600001-12610000 6.829570  0.661   0.007 2.083896e-25
-#> 4 state1 H3K27ac chr1-13000001-13010000 5.247171  0.677   0.022 8.585129e-25
-#> 5 state1 H3K4me3 chr1-12650001-12660000 5.093155  0.677   0.022 2.543975e-24
-#> 6 state1 H3K27ac chr3-17410001-17420000 4.904556  0.677   0.029 4.161437e-24
+#> 1 state1 H3K27ac   chr2-6630001-6640000 5.632416  0.622   0.012 6.150857e-29
+#> 2 state1 H3K4me3 chr3-12600001-12610000 6.911519  0.544   0.006 6.912924e-26
+#> 3 state1 H3K4me3 chr3-16020001-16030000 5.111469  0.578   0.017 7.409180e-26
+#> 4 state1 H3K27ac chr3-12600001-12610000 4.601148  0.589   0.029 9.967581e-26
+#> 5 state1 H3K4me3 chr1-12650001-12660000 5.204219  0.567   0.017 1.901878e-25
+#> 6 state1 H3K27ac chr1-13000001-13010000 5.273289  0.533   0.017 6.082744e-24
 #>          p_adj direction rank
-#> 1 6.851502e-27      gain    1
-#> 2 5.844479e-23      gain    2
-#> 3 2.688225e-22      gain    3
-#> 4 8.306112e-22      gain    4
-#> 5 1.969036e-21      gain    5
-#> 6 2.344238e-21      gain    6
+#> 1 1.367335e-25      gain    1
+#> 2 5.490202e-23      gain    2
+#> 3 5.490202e-23      gain    3
+#> 4 5.539483e-23      gain    4
+#> 5 8.455751e-23      gain    5
+#> 6 2.253657e-21      gain    6
 ```

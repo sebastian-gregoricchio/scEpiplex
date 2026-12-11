@@ -177,7 +177,7 @@ in blacklisted regions (<code>statistics/cells/&lt;genome&gt;/*.cell_counts.tsv.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sim_load"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sepi_simulate.html">sepi_simulate</a></span><span class="op">(</span>n_barcodes <span class="op">=</span> <span class="fl">300</span>, outdir <span class="op">=</span> <span class="va">dir</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">sepi_load_epidex</span><span class="op">(</span><span class="va">dir</span>, genome <span class="op">=</span> <span class="st">"toy"</span>, experiment <span class="op">=</span> <span class="st">"SIM001"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Cell counts from /tmp/RtmpluJhOM/sim_load/statistics/cells/toy</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cell counts from /tmp/RtmpDAyYDp/sim_load/statistics/cells/toy</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 250 cells, 6 marks</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   H3K27ac</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   H3K27me3</span>
@@ -185,8 +185,8 @@ in blacklisted regions (<code>statistics/cells/&lt;genome&gt;/*.cell_counts.tsv.
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   H3K4me1</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   H3K4me3</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   H3K9me3</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Read statistics from /tmp/RtmpluJhOM/sim_load/statistics/SIM001__gDNA__toy.readstats.csv</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Bin size 10000; fragments from /tmp/RtmpluJhOM/sim_load</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Read statistics from /tmp/RtmpDAyYDp/sim_load/statistics/SIM001__gDNA__toy.readstats.csv</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Bin size 10000; fragments from /tmp/RtmpDAyYDp/sim_load</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">obj</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     orig.ident nCount_H3K27ac nFeature_H3K27ac nCount_H3K27me3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> SIM001|S1|408328743     SIM001            152              142             136</span>

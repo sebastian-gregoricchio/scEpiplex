@@ -62,7 +62,7 @@ sim <- sepi_qc(sim, verbose = FALSE)
 sepi_check_mixing(sim, cluster_col = "true_type")$summary
 #> Cluster(s) made mostly of lower-depth cells: background. Depth may still drive the embedding: check sepi_plot_depth_cor() and the kept groups.
 #>      cluster   n frac_not_top flagged
-#> 1 background 172         1.00    TRUE
-#> 2       cell 316         0.37   FALSE
-#> 3    doublet  31         0.00   FALSE
+#> 1 background 172        1.000    TRUE
+#> 2       cell 316        0.383   FALSE
+#> 3    doublet  31        0.000   FALSE
 ```

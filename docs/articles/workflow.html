@@ -137,24 +137,32 @@ a named list of bins x cells matrices.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span></span>
-<span><span class="co">#&gt;     S1          d1 498     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S1          d2 371      TRUE       1        1        1       1       1</span></span>
-<span><span class="co">#&gt;     S2          d1 497     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S2          d2 353      TRUE       1        1        1       1       1</span></span>
-<span><span class="co">#&gt;     S3          d1 454     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S3          d2 418      TRUE       1        1        1       1       1</span></span>
+<span><span class="co">#&gt;     S1          d1 258     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S1          d2 240      TRUE    0.98     0.96     0.94    0.98    0.99</span></span>
+<span><span class="co">#&gt;     S1          d3 371      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
+<span><span class="co">#&gt;     S2          d1 272     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S2          d2 225      TRUE    0.98     0.97     0.95    0.98    0.98</span></span>
+<span><span class="co">#&gt;     S2          d3 353      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
+<span><span class="co">#&gt;     S3          d1 227     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S3          d2 227      TRUE    0.99     0.99     0.97    1.00    0.99</span></span>
+<span><span class="co">#&gt;     S3          d3 418      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
 <span><span class="co">#&gt;  H3K9me3</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span></code></pre></div>
-<p>The table lists, per sample, the depth groups found (<code>d1</code>
-lowest), the barcodes in each, the suggestion and the scaled enrichment
-per mark (0 = like the lowest group, 1 = like the top group). The
-tutorial <em>Choosing QC criteria</em> explains how to read each
-plot.</p>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     1.01</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     0.94</span></span>
+<span><span class="co">#&gt;     1.00</span></span></code></pre></div>
+<p>The table lists, per sample, the depth groups found, the barcodes in
+each, the suggestion and the scaled enrichment per mark (0 = like the
+lowest group, 1 = like the top group). Groups are numbered by depth
+within each sample, from <code>d1</code> (fewest counts) to the top
+group; <code>tail</code> holds barcodes with far more counts than the
+cells (doublets, clumps). The tutorial <em>Choosing QC criteria</em>
+explains how to read each plot.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_plot_qc.html">sepi_plot_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
@@ -173,14 +181,14 @@ the suggestion and compare with the truth.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">obj</span>, keep <span class="op">=</span> <span class="st">"suggested"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group   n n_pass</span></span>
-<span><span class="co">#&gt;     S1 869    371</span></span>
-<span><span class="co">#&gt;     S2 850    353</span></span>
-<span><span class="co">#&gt;     S3 872    418</span></span>
+<span><span class="co">#&gt;     S1 869    611</span></span>
+<span><span class="co">#&gt;     S2 850    578</span></span>
+<span><span class="co">#&gt;     S3 872    645</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">obj</span><span class="op">$</span><span class="va">qc_reason</span>, <span class="va">truth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span>, <span class="st">"true_type"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 </span></span>
 <span><span class="co">#&gt;                  background cell doublet</span></span>
-<span><span class="co">#&gt;   group_not_kept        792  657       0</span></span>
-<span><span class="co">#&gt;   pass                    0  982     160</span></span>
+<span><span class="co">#&gt;   group_not_kept        739   18       0</span></span>
+<span><span class="co">#&gt;   pass                   53 1621     160</span></span>
 <span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj</span><span class="op">[</span>, <span class="va">obj</span><span class="op">$</span><span class="va">qc_pass</span><span class="op">]</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -207,9 +215,10 @@ the suggestion and compare with the truth.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_check_mixing.html">sepi_check_mixing</a></span><span class="op">(</span><span class="va">obj</span>, cluster_col <span class="op">=</span> <span class="st">"wnn_res.0.3"</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt;   cluster   n frac_not_top flagged</span></span>
-<span><span class="co">#&gt; 1       0 424            0   FALSE</span></span>
-<span><span class="co">#&gt; 2       1 363            0   FALSE</span></span>
-<span><span class="co">#&gt; 3       2 355            0   FALSE</span></span>
+<span><span class="co">#&gt; 1       0 649        0.354   FALSE</span></span>
+<span><span class="co">#&gt; 2       1 553        0.360   FALSE</span></span>
+<span><span class="co">#&gt; 3       2 550        0.382   FALSE</span></span>
+<span><span class="co">#&gt; 4       3  82        0.646   FALSE</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_mark_weights.html">sepi_plot_mark_weights</a></span><span class="op">(</span><span class="va">obj</span>, group_by <span class="op">=</span> <span class="st">"wnn_res.0.3"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/mixing-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 <p>No cluster is made mostly of mid-depth cells, so depth does not drive
@@ -222,12 +231,12 @@ the embedding.</p>
 <code class="sourceCode R"><span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_find_markers.html">sepi_find_markers</a></span><span class="op">(</span><span class="va">obj</span>, group_by <span class="op">=</span> <span class="st">"wnn_res.0.3"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mk</span><span class="op">$</span><span class="va">markers</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"mark"</span>, <span class="st">"region"</span>, <span class="st">"log2FC"</span>, <span class="st">"pct_in"</span>, <span class="st">"pct_out"</span>, <span class="st">"p_adj"</span>, <span class="st">"direction"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   group    mark                 region   log2FC pct_in pct_out         p_adj</span></span>
-<span><span class="co">#&gt; 1     0 H3K27ac chr1-19650001-19660000 2.970290  0.785   0.114 1.328515e-116</span></span>
-<span><span class="co">#&gt; 2     0 H3K27ac chr3-10830001-10840000 3.008698  0.733   0.109 2.737408e-109</span></span>
-<span><span class="co">#&gt; 3     0 H3K27ac chr2-16810001-16820000 3.016610  0.741   0.106 6.676154e-109</span></span>
-<span><span class="co">#&gt; 4     0 H3K27ac chr3-17490001-17500000 3.230742  0.708   0.086 6.352412e-108</span></span>
-<span><span class="co">#&gt; 5     0 H3K27ac   chr1-4840001-4850000 2.907236  0.745   0.116 6.352412e-108</span></span>
-<span><span class="co">#&gt; 6     0 H3K27ac   chr1-9190001-9200000 3.099635  0.722   0.096 1.712103e-106</span></span>
+<span><span class="co">#&gt; 1     0 H3K27ac chr3-10830001-10840000 3.266496  0.584   0.073 5.045763e-133</span></span>
+<span><span class="co">#&gt; 2     0 H3K27ac chr2-16810001-16820000 3.254925  0.578   0.071 2.803595e-130</span></span>
+<span><span class="co">#&gt; 3     0 H3K27ac chr1-19650001-19660000 3.130925  0.579   0.076 3.685152e-127</span></span>
+<span><span class="co">#&gt; 4     0 H3K27ac   chr1-4840001-4850000 3.099013  0.569   0.078 1.387983e-123</span></span>
+<span><span class="co">#&gt; 5     0 H3K27ac chr1-13160001-13170000 3.329644  0.541   0.064 6.552939e-122</span></span>
+<span><span class="co">#&gt; 6     0 H3K27ac     chr2-180001-190000 3.249719  0.544   0.067 3.645644e-121</span></span>
 <span><span class="co">#&gt;   direction</span></span>
 <span><span class="co">#&gt; 1      gain</span></span>
 <span><span class="co">#&gt; 2      gain</span></span>
@@ -237,9 +246,10 @@ the embedding.</p>
 <span><span class="co">#&gt; 6      gain</span></span>
 <span><span class="va">mk</span><span class="op">$</span><span class="va">weights</span></span>
 <span><span class="co">#&gt;   group   H3K27ac  H3K27me3  H3K36me3   H3K4me1   H3K4me3   H3K9me3</span></span>
-<span><span class="co">#&gt; 1     0 0.1692525 0.1662215 0.1643419 0.1681276 0.1676168 0.1644397</span></span>
-<span><span class="co">#&gt; 2     1 0.1660081 0.1669686 0.1672487 0.1669305 0.1641906 0.1686535</span></span>
-<span><span class="co">#&gt; 3     2 0.1678582 0.1659954 0.1660788 0.1645491 0.1701638 0.1653548</span></span>
+<span><span class="co">#&gt; 1     0 0.1700724 0.1665940 0.1648488 0.1674390 0.1646740 0.1663719</span></span>
+<span><span class="co">#&gt; 2     1 0.1669699 0.1668956 0.1664455 0.1668444 0.1642813 0.1685632</span></span>
+<span><span class="co">#&gt; 3     2 0.1671091 0.1660288 0.1632364 0.1649214 0.1698485 0.1688558</span></span>
+<span><span class="co">#&gt; 4     3 0.1907867 0.1594836 0.1585534 0.1562465 0.1754787 0.1594510</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_markers.html">sepi_plot_markers</a></span><span class="op">(</span><span class="va">obj</span>, <span class="va">mk</span>, top_n <span class="op">=</span> <span class="fl">4</span>, direction <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/markers-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 </div>
@@ -250,18 +260,22 @@ the embedding.</p>
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_min_cells.html">sepi_min_cells</a></span><span class="op">(</span><span class="va">obj</span>, group_by <span class="op">=</span> <span class="st">"wnn_res.0.3"</span>, n_grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>,</span>
 <span>                      n_pairs <span class="op">=</span> <span class="fl">10</span>, bin_sizes <span class="op">=</span> <span class="fl">50000</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group bin_size min_cells                                     limiting_mark</span></span>
-<span><span class="co">#&gt;      0    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
-<span><span class="co">#&gt;      1    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
-<span><span class="co">#&gt;      2    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
-<span><span class="co">#&gt;      0    50000        NA                                           H3K4me3</span></span>
-<span><span class="co">#&gt;      1    50000        NA                                           H3K4me3</span></span>
-<span><span class="co">#&gt;      2    50000        NA                                   H3K4me1,H3K4me3</span></span>
+<span><span class="co">#&gt;      0    10000        NA                          H3K36me3,H3K4me1,H3K4me3</span></span>
+<span><span class="co">#&gt;      1    10000        NA                                  H3K36me3,H3K4me3</span></span>
+<span><span class="co">#&gt;      2    10000        NA                          H3K36me3,H3K4me1,H3K4me3</span></span>
+<span><span class="co">#&gt;      3    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
+<span><span class="co">#&gt;      0    50000       200                                           H3K4me3</span></span>
+<span><span class="co">#&gt;      1    50000       200                                           H3K4me3</span></span>
+<span><span class="co">#&gt;      2    50000       100                                           H3K4me1</span></span>
+<span><span class="co">#&gt;      3    50000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
 <span><span class="co">#&gt;                                    note</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
-<span><span class="co">#&gt;  not reached within the cells available</span></span>
+<span><span class="co">#&gt;                                        </span></span>
+<span><span class="co">#&gt;                                        </span></span>
+<span><span class="co">#&gt;                                        </span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_min_cells.html">sepi_plot_min_cells</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/min-cells-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
@@ -280,12 +294,14 @@ and coarser bins need fewer cells.</p>
 <span>                             chrom_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="fl">20e6</span>, chr2 <span class="op">=</span> <span class="fl">20e6</span>, chr3 <span class="op">=</span> <span class="fl">20e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">files</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"mark"</span>, <span class="st">"n_cells"</span>, <span class="st">"n_fragments"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   group     mark n_cells n_fragments</span></span>
-<span><span class="co">#&gt; 1     0  H3K27ac     424      277892</span></span>
-<span><span class="co">#&gt; 2     1  H3K27ac     363      216006</span></span>
-<span><span class="co">#&gt; 3     2  H3K27ac     355      223413</span></span>
-<span><span class="co">#&gt; 4     0 H3K27me3     424      306909</span></span>
-<span><span class="co">#&gt; 5     1 H3K27me3     363      250972</span></span>
-<span><span class="co">#&gt; 6     2 H3K27me3     355      237213</span></span></code></pre></div>
+<span><span class="co">#&gt; 1     0  H3K27ac     649      295468</span></span>
+<span><span class="co">#&gt; 2     1  H3K27ac     553      228781</span></span>
+<span><span class="co">#&gt; 3     2  H3K27ac     550      222524</span></span>
+<span><span class="co">#&gt; 4     3  H3K27ac      82       43253</span></span>
+<span><span class="co">#&gt; 5     0 H3K27me3     649      325389</span></span>
+<span><span class="co">#&gt; 6     1 H3K27me3     553      266159</span></span>
+<span><span class="co">#&gt; 7     2 H3K27me3     550      235840</span></span>
+<span><span class="co">#&gt; 8     3 H3K27me3      82       48408</span></span></code></pre></div>
 <p><code>normalization = "cpm_all"</code> divides by the reads of all
 marks of the group, which keeps differences in mark composition between
 clusters; <code>"per_cell"</code> gives the average signal per cell. For
@@ -317,53 +333,52 @@ differ).</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] future_1.75.0   ggplot2_4.0.5   scEpiplex_0.1.0</span></span>
+<span><span class="co">#&gt; [1] ggplot2_4.0.5   scEpiplex_0.1.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;   [1] RColorBrewer_1.1-3       rstudioapi_0.19.0        jsonlite_2.0.0          </span></span>
 <span><span class="co">#&gt;   [4] magrittr_2.0.5           farver_2.1.2             rmarkdown_2.32          </span></span>
-<span><span class="co">#&gt;   [7] BiocIO_1.22.0            fs_2.1.0                 ragg_1.5.2              </span></span>
-<span><span class="co">#&gt;  [10] vctrs_0.7.3              Rsamtools_2.30.1         RCurl_1.98-1.20         </span></span>
+<span><span class="co">#&gt;   [7] fs_2.1.0                 BiocIO_1.22.0            ragg_1.5.2              </span></span>
+<span><span class="co">#&gt;  [10] vctrs_0.7.4              Rsamtools_2.30.1         RCurl_1.98-1.20         </span></span>
 <span><span class="co">#&gt;  [13] prettydoc_0.4.1          RcppRoll_0.4.0           htmltools_0.5.9         </span></span>
 <span><span class="co">#&gt;  [16] curl_8.0.0               Rhdf5lib_2.0.0           rhdf5_2.56.1            </span></span>
-<span><span class="co">#&gt;  [19] sass_0.5.0               sctransform_0.4.3        parallelly_1.48.0       </span></span>
+<span><span class="co">#&gt;  [19] sass_0.5.0               sctransform_0.4.3        parallelly_1.50.0       </span></span>
 <span><span class="co">#&gt;  [22] KernSmooth_2.23-27       bslib_0.12.0             htmlwidgets_1.6.4       </span></span>
 <span><span class="co">#&gt;  [25] desc_1.4.3               ica_1.0-3                plyr_1.8.9              </span></span>
 <span><span class="co">#&gt;  [28] cachem_1.1.0             GenomicAlignments_1.50.0 igraph_2.3.4            </span></span>
 <span><span class="co">#&gt;  [31] lifecycle_1.0.5          pkgconfig_2.0.3          Matrix_1.7-6            </span></span>
 <span><span class="co">#&gt;  [34] R6_2.6.1                 fastmap_1.2.0            MatrixGenerics_1.24.0   </span></span>
-<span><span class="co">#&gt;  [37] digest_0.6.39            patchwork_1.3.2          S4Vectors_0.52.1        </span></span>
-<span><span class="co">#&gt;  [40] Seurat_6.0.1             RSpectra_0.16-2          irlba_2.3.7             </span></span>
-<span><span class="co">#&gt;  [43] textshaping_1.1.0        GenomicRanges_1.66.0     labeling_0.4.3          </span></span>
-<span><span class="co">#&gt;  [46] progressr_1.1.0          httr_1.4.9               compiler_4.6.1          </span></span>
-<span><span class="co">#&gt;  [49] withr_3.0.3              S7_1.0.0                 BiocParallel_1.48.0     </span></span>
-<span><span class="co">#&gt;  [52] fastDummies_1.7.6        R.utils_2.13.0           MASS_7.3-66             </span></span>
+<span><span class="co">#&gt;  [37] future_1.83.0            digest_0.6.39            patchwork_1.3.2         </span></span>
+<span><span class="co">#&gt;  [40] S4Vectors_0.52.1         Seurat_6.0.1             RSpectra_0.16-2         </span></span>
+<span><span class="co">#&gt;  [43] irlba_2.3.7              textshaping_1.1.0        GenomicRanges_1.66.0    </span></span>
+<span><span class="co">#&gt;  [46] labeling_0.4.3           progressr_1.1.0          httr_1.4.9              </span></span>
+<span><span class="co">#&gt;  [49] compiler_4.6.1           withr_3.0.3              S7_1.0.1                </span></span>
+<span><span class="co">#&gt;  [52] BiocParallel_1.48.0      fastDummies_1.7.6        MASS_7.3-66             </span></span>
 <span><span class="co">#&gt;  [55] rjson_0.2.23             tools_4.6.1              otel_0.2.0              </span></span>
-<span><span class="co">#&gt;  [58] future.apply_1.20.2      R.oo_1.27.1              glue_1.8.1              </span></span>
-<span><span class="co">#&gt;  [61] restfulr_0.0.17          rhdf5filters_1.24.1      grid_4.6.1              </span></span>
-<span><span class="co">#&gt;  [64] Rtsne_0.17               cluster_2.1.8.3          reshape2_1.4.5          </span></span>
-<span><span class="co">#&gt;  [67] generics_0.1.4           gtable_0.3.6             R.methodsS3_1.8.2       </span></span>
-<span><span class="co">#&gt;  [70] tidyr_1.3.2              data.table_1.18.6.1      sp_2.2-3                </span></span>
-<span><span class="co">#&gt;  [73] XVector_0.52.0           BiocGenerics_0.60.0      RcppAnnoy_0.0.23        </span></span>
-<span><span class="co">#&gt;  [76] ggrepel_0.9.8            RANN_2.6.3               pillar_1.11.1           </span></span>
-<span><span class="co">#&gt;  [79] stringr_1.6.0            spam_2.11-4              RcppHNSW_0.7.0          </span></span>
-<span><span class="co">#&gt;  [82] limma_3.68.5             dplyr_1.2.1              lattice_0.23-1          </span></span>
-<span><span class="co">#&gt;  [85] rtracklayer_1.73.0       tidyselect_1.2.1         Biostrings_2.80.2       </span></span>
-<span><span class="co">#&gt;  [88] pbapply_1.7-5            knitr_1.52               gridExtra_2.3.1         </span></span>
-<span><span class="co">#&gt;  [91] IRanges_2.48.0           Seqinfo_1.2.0            scattermore_1.2         </span></span>
-<span><span class="co">#&gt;  [94] stats4_4.6.1             xfun_0.63                pls_2.9-0               </span></span>
-<span><span class="co">#&gt;  [97] statmod_1.5.2            matrixStats_1.5.0        stringi_1.8.9           </span></span>
-<span><span class="co">#&gt; [100] UCSC.utils_1.8.0         yaml_2.3.12              cigarillo_1.2.1         </span></span>
-<span><span class="co">#&gt; [103] evaluate_1.0.5           codetools_0.2-20         tibble_3.3.1            </span></span>
-<span><span class="co">#&gt; [106] cli_3.6.6                uwot_0.2.5               Signac_1.17.1           </span></span>
-<span><span class="co">#&gt; [109] systemfonts_1.3.5        jquerylib_0.1.4          dichromat_2.0-1         </span></span>
-<span><span class="co">#&gt; [112] Rcpp_1.1.2               GenomeInfoDb_1.50.0      globals_0.19.1          </span></span>
-<span><span class="co">#&gt; [115] png_0.1-9                XML_3.99-0.25            parallel_4.6.1          </span></span>
-<span><span class="co">#&gt; [118] pkgdown_2.2.1            dotCall64_1.2            sparseMatrixStats_1.24.0</span></span>
-<span><span class="co">#&gt; [121] bitops_1.1-0             listenv_1.0.0            scales_1.4.0            </span></span>
-<span><span class="co">#&gt; [124] ggridges_0.5.7           SeuratObject_5.4.0       purrr_1.2.2             </span></span>
-<span><span class="co">#&gt; [127] crayon_1.5.3             rlang_1.3.0              fastmatch_1.1-8         </span></span>
-<span><span class="co">#&gt; [130] cowplot_1.2.0</span></span></code></pre></div>
+<span><span class="co">#&gt;  [58] future.apply_1.21.0      glue_1.8.1               restfulr_0.0.17         </span></span>
+<span><span class="co">#&gt;  [61] rhdf5filters_1.24.1      grid_4.6.1               Rtsne_0.17              </span></span>
+<span><span class="co">#&gt;  [64] cluster_2.1.8.3          reshape2_1.4.5           generics_0.1.4          </span></span>
+<span><span class="co">#&gt;  [67] gtable_0.3.6             tidyr_1.3.2              data.table_1.18.6.1     </span></span>
+<span><span class="co">#&gt;  [70] sp_2.2-4                 XVector_0.52.0           BiocGenerics_0.60.0     </span></span>
+<span><span class="co">#&gt;  [73] RcppAnnoy_0.0.23         ggrepel_0.9.8            RANN_2.6.3              </span></span>
+<span><span class="co">#&gt;  [76] pillar_1.11.1            stringr_1.6.0            spam_2.11-4             </span></span>
+<span><span class="co">#&gt;  [79] RcppHNSW_0.7.0           limma_3.68.5             dplyr_1.2.1             </span></span>
+<span><span class="co">#&gt;  [82] lattice_0.23-1           rtracklayer_1.73.0       tidyselect_1.2.1        </span></span>
+<span><span class="co">#&gt;  [85] Biostrings_2.80.2        pbapply_1.7-5            knitr_1.52              </span></span>
+<span><span class="co">#&gt;  [88] gridExtra_2.3.1          IRanges_2.48.0           Seqinfo_1.2.0           </span></span>
+<span><span class="co">#&gt;  [91] scattermore_1.2          stats4_4.6.1             xfun_0.63               </span></span>
+<span><span class="co">#&gt;  [94] pls_2.9-0                statmod_1.5.2            matrixStats_1.5.0       </span></span>
+<span><span class="co">#&gt;  [97] stringi_1.8.9            UCSC.utils_1.8.0         yaml_2.3.12             </span></span>
+<span><span class="co">#&gt; [100] cigarillo_1.2.1          evaluate_1.0.5           codetools_0.2-20        </span></span>
+<span><span class="co">#&gt; [103] tibble_3.3.1             cli_3.6.6                uwot_0.2.5              </span></span>
+<span><span class="co">#&gt; [106] Signac_1.17.1            systemfonts_1.3.5        jquerylib_0.1.4         </span></span>
+<span><span class="co">#&gt; [109] dichromat_2.0-1          Rcpp_1.1.2               GenomeInfoDb_1.50.0     </span></span>
+<span><span class="co">#&gt; [112] globals_0.20.0           png_0.1-9                XML_3.99-0.25           </span></span>
+<span><span class="co">#&gt; [115] parallel_4.6.1           pkgdown_2.2.1            presto_1.1.0            </span></span>
+<span><span class="co">#&gt; [118] dotCall64_1.2            sparseMatrixStats_1.24.0 bitops_1.1-0            </span></span>
+<span><span class="co">#&gt; [121] listenv_1.1.0            scales_1.4.0             ggridges_0.5.7          </span></span>
+<span><span class="co">#&gt; [124] SeuratObject_5.4.0       purrr_1.2.2              crayon_1.5.3            </span></span>
+<span><span class="co">#&gt; [127] rlang_1.3.0              cowplot_1.2.0            fastmatch_1.1-8</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

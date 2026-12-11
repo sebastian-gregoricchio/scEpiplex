@@ -27,12 +27,16 @@ settings decide what counts as a peak:
 
 - `min_mode_frac` (default 2%): a group must hold at least this share of
   the sample’s barcodes;
-- `valley_ratio` (default 0.8): the minimum between two peaks must be
-  clearly lower than the smaller peak, otherwise the two are one group.
+- `valley_ratio` (default 0.9): the minimum between two peaks must be
+  lower than this fraction of the smaller peak, otherwise the two are
+  one group.
 
-If the density method splits one broad peak or merges two, try
-`bw_adjust` (lower = finer) or `method = "gmm"` (Gaussian mixture, needs
-mclust).
+The density is smoothed less than R’s default (`bw_adjust = 0.6`),
+because close peaks (background and shallow cells) merge otherwise. A
+peak split in two does no harm: both halves get the same enrichment and
+the same suggestion. If two peaks still merge, lower `bw_adjust`; if a
+peak splits into many, raise it; or try `method = "gmm"` (Gaussian
+mixture, needs mclust).
 
 ``` r
 
@@ -43,8 +47,55 @@ sepi_plot_depth(a)
 
 ![](qc-criteria_files/figure-html/depth-1.png)
 
-The barcodes above median + 3 MAD of the kept groups form the `tail`:
-doublets and clumps.
+Each colour is a depth group, and the dashed lines are the cuts between
+them.
+
+## What `d1`, `d2`, … and `tail` mean
+
+[`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md)
+puts every barcode in a depth group, stored in the metadata column
+`qc_depth_group`:
+
+- **`d1`, `d2`, `d3`, …** are the peaks found in the sample’s depth
+  distribution, numbered from the lowest depth upwards: `d1` holds the
+  barcodes with the fewest counts. The group with the highest number is
+  the sample’s **top group**, which serves as the reference for the
+  enrichment (next section).
+- **`tail`** holds the barcodes above the tail cut: median + 3 x MAD
+  (`mad_k`) of log10 counts, computed over the groups suggested as
+  cells. These barcodes have far more reads than a typical cell, as
+  doublets and clumps of nuclei do, and they are never suggested.
+
+A group’s number says only where it sits on the depth axis, not what it
+is. Whether a group is made of cells is decided by its enrichment, not
+by its rank. The groups are found in each sample separately, so two
+samples can have a different number of groups, and `d2` of one sample
+need not be the same kind of group as `d2` of another. The metadata
+column `qc_suggested` is `TRUE` for the barcodes of the groups suggested
+as cells.
+
+How many barcodes fell in each group, per sample, and which simulated
+tier each group’s barcodes come from:
+
+``` r
+
+table(a$sample, a$qc_depth_group)
+#>     
+#>       d1  d2  d3 tail
+#>   S1 176 132 285    0
+#>   S2 175 124 275    0
+#>   S3 156 136 286    0
+table(depth_group = a$qc_depth_group, simulated = a$true_tier)
+#>            simulated
+#> depth_group background doublet high mid
+#>        d1          491       0    0  16
+#>        d2           26       0   12 354
+#>        d3            0     100  722  24
+#>        tail          0       0    0   0
+```
+
+With real data there is no truth column: the enrichment, composition and
+per-cell statistics below are what tell the groups apart.
 
 ## Enrichment: is a group made of cells?
 
@@ -81,20 +132,26 @@ marks:
 
 sepi_misc(a, "qc")$suggestion
 #>   group depth_group   n suggested                                   reason
-#> 1    S1          d1 308     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 2    S1          d2 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 3    S2          d1 299     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 4    S2          d2 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 5    S3          d1 290     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 6    S3          d2 288      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 1    S1          d1 176     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 2    S1          d2 132      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 3    S1          d3 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 4    S2          d1 175     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 5    S2          d2 124      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 6    S2          d3 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 7    S3          d1 156     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 8    S3          d2 136      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 9    S3          d3 286      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
 sepi_misc(b, "qc")$suggestion
 #>   group depth_group   n suggested                                   reason
-#> 1    S1          d1 308     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 2    S1          d2 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 3    S2          d1 299     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 4    S2          d2 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 5    S3          d1 290     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 6    S3          d2 288      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 1    S1          d1 176     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 2    S1          d2 132     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 3    S1          d3 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 4    S2          d1 175     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 5    S2          d2 124     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 6    S2          d3 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 7    S3          d1 156     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 8    S3          d2 136     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 9    S3          d3 286      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
 ```
 
 Sharp marks (H3K4me3, H3K27ac) separate the groups most clearly; broad
@@ -140,35 +197,44 @@ sepi_plot_wells(a)
 
 ## Deciding
 
-Accept the suggestion, or state your own choice:
+Accept the suggestion, or state your own choice.
+[`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md)
+writes the choice to `qc_pass` (keep or not) and the reason to
+`qc_reason`:
+
+- `pass`: kept;
+- `group_not_kept`: in a depth group you did not keep;
+- `below_cut`: under your own lower cut (with `cuts =`);
+- `tail`: above the tail cut, recomputed on the groups you kept;
+- `zero_counts`: no counts in at least one mark. These are always
+  removed, because the per-mark LSI needs counts in every mark.
 
 ``` r
 
 a <- sepi_select_cells(a, keep = "suggested")
 #>  group   n n_pass
-#>     S1 593    285
-#>     S2 574    274
-#>     S3 578    287
+#>     S1 593    417
+#>     S2 574    399
+#>     S3 578    422
 table(a$qc_reason, a$true_type)
 #>                 
 #>                  background cell doublet
-#>   group_not_kept        517  380       0
-#>   pass                    0  746     100
-#>   tail                    0    2       0
+#>   group_not_kept        491   16       0
+#>   pass                   26 1112     100
 
 b <- sepi_select_cells(b, keep = "suggested")
 #>  group   n n_pass
 #>     S1 593    285
 #>     S2 574    274
-#>     S3 578    287
+#>     S3 578    285
 table(b$qc_reason, b$true_type)
 #>                 
 #>                  background cell doublet
-#>   group_not_kept        885   12       0
-#>   pass                   26  720     100
+#>   group_not_kept        887   12       0
+#>   pass                   24  720     100
 #>   tail                    0    2       0
 
-# your own groups, per sample if needed
+# your own groups, per sample if needed (here only d3 in every sample)
 b2 <- sepi_select_cells(b, keep = list(S1 = "d3", S2 = "d3", S3 = "d3"), verbose = FALSE)
 # or your own cuts on the counts
 b3 <- sepi_select_cells(b, cuts = list(S1 = c(1500, 20000), S2 = 1500, S3 = 1500), verbose = FALSE)
@@ -201,9 +267,10 @@ a <- sepi_lsi(a, n = 30, max_dims = 20, verbose = FALSE)
 a <- sepi_wnn(a, resolution = 0.5, verbose = FALSE)
 sepi_check_mixing(a, cluster_col = "wnn_res.0.5")$summary
 #>   cluster   n frac_not_top flagged
-#> 1       0 291            0   FALSE
-#> 2       1 289            0   FALSE
-#> 3       2 266            0   FALSE
+#> 1       0 411        0.311   FALSE
+#> 2       1 407        0.305   FALSE
+#> 3       2 369        0.309   FALSE
+#> 4       3  51        0.510   FALSE
 sepi_plot_mixing(a, cluster_col = "wnn_res.0.5")
 ```
 
@@ -246,7 +313,7 @@ sessionInfo()
 #>   [4] rlang_1.3.0              magrittr_2.0.5           RcppAnnoy_0.0.23        
 #>   [7] otel_0.2.0               matrixStats_1.5.0        ggridges_0.5.7          
 #>  [10] compiler_4.6.1           reshape2_1.4.5           png_0.1-9               
-#>  [13] systemfonts_1.3.5        vctrs_0.7.3              stringr_1.6.0           
+#>  [13] systemfonts_1.3.5        vctrs_0.7.4              stringr_1.6.0           
 #>  [16] pkgconfig_2.0.3          crayon_1.5.3             fastmap_1.2.0           
 #>  [19] XVector_0.52.0           labeling_0.4.3           Rsamtools_2.30.1        
 #>  [22] rmarkdown_2.32           UCSC.utils_1.8.0         ragg_1.5.2              
@@ -255,20 +322,20 @@ sessionInfo()
 #>  [31] BiocParallel_1.48.0      irlba_2.3.7              parallel_4.6.1          
 #>  [34] cluster_2.1.8.3          R6_2.6.1                 ica_1.0-3               
 #>  [37] bslib_0.12.0             stringi_1.8.9            RColorBrewer_1.1-3      
-#>  [40] parallelly_1.48.0        scattermore_1.2          GenomicRanges_1.66.0    
+#>  [40] parallelly_1.50.0        scattermore_1.2          GenomicRanges_1.66.0    
 #>  [43] jquerylib_0.1.4          Rcpp_1.1.2               Seqinfo_1.2.0           
-#>  [46] RcppRoll_0.4.0           knitr_1.52               future.apply_1.20.2     
+#>  [46] RcppRoll_0.4.0           knitr_1.52               future.apply_1.21.0     
 #>  [49] sctransform_0.4.3        IRanges_2.48.0           Matrix_1.7-6            
 #>  [52] igraph_2.3.4             tidyselect_1.2.1         rstudioapi_0.19.0       
 #>  [55] dichromat_2.0-1          yaml_2.3.12              codetools_0.2-20        
-#>  [58] listenv_1.0.0            plyr_1.8.9               lattice_0.23-1          
-#>  [61] tibble_3.3.1             withr_3.0.3              S7_1.0.0                
-#>  [64] evaluate_1.0.5           Rtsne_0.17               future_1.75.0           
+#>  [58] listenv_1.1.0            plyr_1.8.9               lattice_0.23-1          
+#>  [61] tibble_3.3.1             withr_3.0.3              S7_1.0.1                
+#>  [64] evaluate_1.0.5           Rtsne_0.17               future_1.83.0           
 #>  [67] fastDummies_1.7.6        desc_1.4.3               Biostrings_2.80.2       
 #>  [70] pillar_1.11.1            MatrixGenerics_1.24.0    Seurat_6.0.1            
 #>  [73] KernSmooth_2.23-27       stats4_4.6.1             generics_0.1.4          
-#>  [76] RcppHNSW_0.7.0           sp_2.2-3                 S4Vectors_0.52.1        
-#>  [79] sparseMatrixStats_1.24.0 scales_1.4.0             globals_0.19.1          
+#>  [76] RcppHNSW_0.7.0           sp_2.2-4                 S4Vectors_0.52.1        
+#>  [79] sparseMatrixStats_1.24.0 scales_1.4.0             globals_0.20.0          
 #>  [82] glue_1.8.1               tools_4.6.1              data.table_1.18.6.1     
 #>  [85] RSpectra_0.16-2          RANN_2.6.3               fs_2.1.0                
 #>  [88] dotCall64_1.2            fastmatch_1.1-8          cowplot_1.2.0           
