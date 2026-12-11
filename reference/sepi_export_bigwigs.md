@@ -105,6 +105,9 @@ Normalisations:
 - `"per_cell"`: divided by the number of cells: the average signal per
   cell.
 
+Writing bigWig files relies on rtracklayer, whose bigWig support does
+not work on Windows; use Linux or macOS for this step.
+
 Fragments are counted once per line. Chromosome names of the fragment
 files, `chrom_sizes` and `blacklist` are converted to the object's style
 (`chr1` or `1`) when they differ.
@@ -112,19 +115,22 @@ files, `chrom_sizes` and `blacklist` are converted to the object's style
 ## Examples
 
 ``` r
-dir <- file.path(tempdir(), "sim_bw")
-sim <- sepi_simulate(n_barcodes = 300, outdir = dir, verbose = FALSE)
-sim <- sepi_add_epidex_fragments(sim, verbose = FALSE)
-files <- sepi_export_bigwigs(sim[, sim$true_type == "cell"], group_by = "sample",
-                             outdir = file.path(tempdir(), "tracks"), marks = "H3K27ac",
-                             bin_size = 1000, min_cells = 5,
-                             chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
-#> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpZtNq6O/tracks/sample
-files
+# rtracklayer's bigWig support does not work on Windows
+if (.Platform$OS.type != "windows") {
+  dir <- file.path(tempdir(), "sim_bw")
+  sim <- sepi_simulate(n_barcodes = 300, outdir = dir, verbose = FALSE)
+  sim <- sepi_add_epidex_fragments(sim, verbose = FALSE)
+  files <- sepi_export_bigwigs(sim[, sim$true_type == "cell"], group_by = "sample",
+                               outdir = file.path(tempdir(), "tracks"), marks = "H3K27ac",
+                               bin_size = 1000, min_cells = 5,
+                               chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
+  files
+}
+#> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpAo0aEU/tracks/sample
 #>   group    mark                                         file n_cells
-#> 1    S1 H3K27ac /tmp/RtmpZtNq6O/tracks/sample/S1__H3K27ac.bw      50
-#> 2    S2 H3K27ac /tmp/RtmpZtNq6O/tracks/sample/S2__H3K27ac.bw      48
-#> 3    S3 H3K27ac /tmp/RtmpZtNq6O/tracks/sample/S3__H3K27ac.bw      53
+#> 1    S1 H3K27ac /tmp/RtmpAo0aEU/tracks/sample/S1__H3K27ac.bw      50
+#> 2    S2 H3K27ac /tmp/RtmpAo0aEU/tracks/sample/S2__H3K27ac.bw      48
+#> 3    S3 H3K27ac /tmp/RtmpAo0aEU/tracks/sample/S3__H3K27ac.bw      53
 #>   n_fragments    scale
 #> 1       17164 58.26148
 #> 2       17488 57.18207
