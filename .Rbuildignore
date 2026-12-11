@@ -19,4 +19,4 @@
 ^citation\.cff$
 ^.*\.zip$
 ^vignettes/articles$
-^*.zip$
+^_config\.yml$
