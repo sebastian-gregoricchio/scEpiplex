@@ -83,8 +83,8 @@ sepi_simulate <- function(n_samples = 3, n_states = 3,
   bin_chrom <- rep(seq_len(chroms), each = nb)
   bin_pos <- rep(seq_len(nb) - 1L, times = chroms)
   bin_start0 <- bin_pos * bin_size
-  bin_names <- paste0(chrom_names[bin_chrom], ":", bin_start0, "-",
-                      pmin(bin_start0 + bin_size, chrom_length))
+  bin_names <- paste0(chrom_names[bin_chrom], ":", .int_text(bin_start0), "-",
+                      .int_text(pmin(bin_start0 + bin_size, chrom_length)))
 
   .msg(verbose, "Simulating ", n_states, " cell states x ", length(marks), " marks over ",
        n_bins, " bins")

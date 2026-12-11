@@ -56,7 +56,8 @@ removes blacklisted bins.
 }
 \examples{
 set.seed(1)
-bins <- paste0("chr1:", seq(0, 99e4, by = 1e4), "-", seq(1e4, 1e6, by = 1e4))
+starts <- seq.int(0L, 990000L, by = 10000L)
+bins <- paste0("chr1:", starts, "-", starts + 10000L)
 cells <- paste0("EXP|S", rep(1:2, each = 20), "|", 1:40)
 mk <- function() {
   Matrix::rsparsematrix(length(bins), length(cells), density = 0.2,

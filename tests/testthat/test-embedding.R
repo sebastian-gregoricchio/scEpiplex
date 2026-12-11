@@ -11,7 +11,8 @@ test_that("sepi_lsi drops depth components and stores the dimensions", {
 test_that("sepi_lsi refuses cells with zero counts", {
   set.seed(1)
   cells <- paste0("E|S|", 1:40)
-  bins <- paste0("chr1:", seq(0, 49e4, 1e4), "-", seq(1e4, 50e4, 1e4))
+  starts <- seq.int(0L, 490000L, by = 10000L)
+  bins <- paste0("chr1:", starts, "-", starts + 10000L)
   a <- Matrix::rsparsematrix(50, 40, 0.3, rand.x = function(n) rpois(n, 2) + 1,
                              dimnames = list(bins, cells))
   b <- a

@@ -66,14 +66,22 @@ test_that("a folder moved by move_results.sh finds the read statistics through M
 test_that("sepi_create accepts both region styles and a single sample", {
   set.seed(1)
   cells <- paste0("c", 1:30)
+  starts <- seq.int(0L, 190000L, by = 10000L)
   m1 <- Matrix::rsparsematrix(20, 30, 0.3, rand.x = function(n) rpois(n, 2) + 1,
-                              dimnames = list(paste0("chr1:", seq(0, 19e4, 1e4), "-",
-                                                     seq(1e4, 20e4, 1e4)), cells))
+                              dimnames = list(paste0("chr1:", starts, "-", starts + 10000L),
+                                              cells))
   m2 <- Matrix::rsparsematrix(20, 30, 0.3, rand.x = function(n) rpois(n, 2) + 1,
-                              dimnames = list(paste0("chr1-", seq(1, 19e4 + 1, 1e4), "-",
-                                                     seq(1e4, 20e4, 1e4)), cells))
+                              dimnames = list(paste0("chr1-", starts + 1L, "-", starts + 10000L),
+                                              cells))
   obj <- sepi_create(list(A = m1, B = m2), sample = "S", verbose = FALSE)
   expect_setequal(sepi_marks(obj), c("A", "B"))
   expect_equal(rownames(obj[["A"]])[1], rownames(obj[["B"]])[1])
   expect_true(all(obj$sample == "S"))
+})
+
+test_that("region names in scientific notation are read", {
+  gr <- scEpiplex:::.strings_to_granges(c("chr1:90000-1e+05", "chr1-1e+05-2e+05", "1:0-10000"))
+  expect_equal(GenomicRanges::start(gr), c(90001L, 100000L, 1L))
+  expect_equal(GenomicRanges::end(gr), c(100000L, 200000L, 10000L))
+  expect_error(scEpiplex:::.strings_to_granges("chr1:abc-100"), "unexpected region names")
 })

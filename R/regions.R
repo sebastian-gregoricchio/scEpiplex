@@ -3,33 +3,52 @@
 # Region strings to GRanges. Two forms are accepted:
 #   "chrom:start-end"  epidex / AnnData bins, 0-based start (converted to 1-based)
 #   "chrom-start-end"  Signac feature names, 1-based start
+# Positions written in scientific notation by paste() on doubles ("1e+05") are
+# read too.
 .strings_to_granges <- function(x) {
   x <- as.character(x)
   n <- length(x)
   chr <- character(n)
-  st <- integer(n)
-  en <- integer(n)
-  colon <- grepl("^.+:[0-9]+-[0-9]+$", x)
+  st <- numeric(n)
+  en <- numeric(n)
+  num <- "([0-9][0-9.eE+]*)"
+  colon_re <- paste0("^(.+):", num, "-", num, "$")
+  dash_re <- paste0("^(.+)-", num, "-", num, "$")
+  colon <- grepl(colon_re, x)
   if (any(colon)) {
-    m <- regmatches(x[colon], regexec("^(.+):([0-9]+)-([0-9]+)$", x[colon]))
+    m <- regmatches(x[colon], regexec(colon_re, x[colon]))
     chr[colon] <- vapply(m, `[`, "", 2)
-    st[colon] <- as.integer(vapply(m, `[`, "", 3)) + 1L
-    en[colon] <- as.integer(vapply(m, `[`, "", 4))
+    st[colon] <- .as_position(vapply(m, `[`, "", 3), x[colon]) + 1
+    en[colon] <- .as_position(vapply(m, `[`, "", 4), x[colon])
   }
   dash <- !colon
   if (any(dash)) {
-    m <- regmatches(x[dash], regexec("^(.+)-([0-9]+)-([0-9]+)$", x[dash]))
+    m <- regmatches(x[dash], regexec(dash_re, x[dash]))
     bad <- lengths(m) != 4L
     if (any(bad)) {
       stop("unexpected region names, e.g. '", x[dash][bad][1],
            "' (expected 'chrom:start-end' or 'chrom-start-end').", call. = FALSE)
     }
     chr[dash] <- vapply(m, `[`, "", 2)
-    st[dash] <- as.integer(vapply(m, `[`, "", 3))
-    en[dash] <- as.integer(vapply(m, `[`, "", 4))
+    st[dash] <- .as_position(vapply(m, `[`, "", 3), x[dash])
+    en[dash] <- .as_position(vapply(m, `[`, "", 4), x[dash])
   }
-  GenomicRanges::GRanges(seqnames = chr, ranges = IRanges::IRanges(start = st, end = en))
+  GenomicRanges::GRanges(seqnames = chr,
+                         ranges = IRanges::IRanges(start = as.integer(st), end = as.integer(en)))
 }
+
+.as_position <- function(v, original) {
+  p <- suppressWarnings(as.numeric(v))
+  bad <- is.na(p) | p != round(p)
+  if (any(bad)) {
+    stop("unexpected region names, e.g. '", original[bad][1],
+         "' (expected 'chrom:start-end' or 'chrom-start-end').", call. = FALSE)
+  }
+  p
+}
+
+# Whole numbers as text without scientific notation (paste() writes 1e+05).
+.int_text <- function(x) format(x, scientific = FALSE, trim = TRUE)
 
 # Chromosome of Signac feature names "chrom-start-end".
 .feature_chrom <- function(x) sub("-[0-9]+-[0-9]+$", "", as.character(x))
@@ -123,10 +142,11 @@
 # Sums bins (rows of a bins x cells matrix) into coarser bins of new_size bp.
 .rebin <- function(counts, new_size) {
   gr <- .strings_to_granges(rownames(counts))
+  new_size <- as.integer(new_size)
   start0 <- GenomicRanges::start(gr) - 1L
   chrom <- as.character(GenomicRanges::seqnames(gr))
-  key <- paste0(chrom, "-", (start0 %/% new_size) * new_size + 1L, "-",
-                (start0 %/% new_size + 1L) * new_size)
+  key <- paste0(chrom, "-", .int_text((start0 %/% new_size) * new_size + 1L), "-",
+                .int_text((start0 %/% new_size + 1L) * new_size))
   f <- factor(key, levels = unique(key))
   ind <- Matrix::sparseMatrix(i = seq_along(f), j = as.integer(f), x = 1,
                               dims = c(length(f), nlevels(f)),
