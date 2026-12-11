@@ -100,7 +100,7 @@
   if (is.null(x)) return(NULL)
   if (is.character(x) && length(x) == 1L && is.null(names(x))) {
     if (!file.exists(x)) stop("no chromosome sizes file at ", x, call. = FALSE)
-    d <- as.data.frame(data.table::fread(x, header = FALSE, select = 1:2,
+    d <- as.data.frame(.fread_file(x, header = FALSE, select = 1:2,
                                          colClasses = list(character = 1L)))
     return(stats::setNames(as.numeric(d[[2]]), d[[1]]))
   }

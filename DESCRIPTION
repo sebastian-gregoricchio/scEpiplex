@@ -45,7 +45,6 @@ Suggests:
     mclust,
     prettydoc,
     rmarkdown,
-    R.utils,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Encoding: UTF-8

@@ -21,7 +21,7 @@ test_that("bigwigs are written with the expected signal", {
   expect_true(all(file.exists(files$file)))
 
   # total signal = fragment bp of the group's cells / number of cells
-  frag <- data.table::fread(file.path(sim_dir, "outs", "toy", "fragments",
+  frag <- scEpiplex:::.fread_file(file.path(sim_dir, "outs", "toy", "fragments",
                                       "SIM001__H3K27ac__all.fragments.tsv.gz"),
                             header = FALSE, col.names = c("chrom", "start", "end", "cell", "count"))
   g <- files$group[1]

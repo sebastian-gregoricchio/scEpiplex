@@ -132,6 +132,20 @@ sepi_read_epidex_matrix <- function(file, path = "") {
 }
 
 
+# fread for plain or gzipped files without the R.utils package: fread hands
+# .gz files to R.utils, so they are read through a base-R gzfile connection
+# (which also reads bgzipped files) and parsed from text.
+.fread_file <- function(path, ...) {
+  if (grepl("\\.(gz|bgz)$", path, ignore.case = TRUE)) {
+    con <- gzfile(path, open = "rt")
+    on.exit(close(con), add = TRUE)
+    lines <- readLines(con)
+    if (!length(lines)) return(data.table::data.table())
+    return(data.table::fread(text = lines, ...))
+  }
+  data.table::fread(path, ...)
+}
+
 ## epidex output layout ------------------------------------------------------
 
 .epidex_files <- function(outdir, genome, experiment, mode = "all") {
@@ -193,7 +207,7 @@ sepi_read_epidex_matrix <- function(file, path = "") {
   }
   .msg(verbose, "Cell counts from ", dirname(files[1]))
   tabs <- lapply(files, function(f) {
-    as.data.frame(data.table::fread(f, colClasses = list(character = c("cell", "sample",
+    as.data.frame(.fread_file(f, colClasses = list(character = c("cell", "sample",
                                                                         "epitope", "placement"))))
   })
   do.call(rbind, tabs)
@@ -224,7 +238,7 @@ sepi_read_epidex_matrix <- function(file, path = "") {
 
 .read_readstats <- function(path) {
   if (is.na(path)) return(NULL)
-  as.data.frame(data.table::fread(path, colClasses = list(character = c("sample", "barcode", "well",
+  as.data.frame(.fread_file(path, colClasses = list(character = c("sample", "barcode", "well",
                                                                          "epitope1", "epitope2"))))
 }
 
