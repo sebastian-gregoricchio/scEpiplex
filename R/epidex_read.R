@@ -161,7 +161,7 @@ sepi_read_epidex_matrix <- function(file, path = "") {
 # line of MOVED.txt (written by move_results.sh), otherwise outdir itself.
 # NA when MOVED.txt names a folder that no longer exists.
 .epidex_source_dir <- function(outdir, source_dir = NULL, verbose = TRUE) {
-  if (!is.null(source_dir)) return(normalizePath(source_dir, mustWork = TRUE))
+  if (!is.null(source_dir)) return(normalizePath(source_dir, mustWork = TRUE, winslash = "/"))
   moved <- file.path(outdir, "MOVED.txt")
   if (!file.exists(moved)) return(outdir)
   lines <- readLines(moved, warn = FALSE)
@@ -170,7 +170,7 @@ sepi_read_epidex_matrix <- function(file, path = "") {
   from <- trimws(sub("^from:", "", from[1]))
   if (nzchar(from) && dir.exists(from)) {
     .msg(verbose, "MOVED.txt: the original output folder is ", from)
-    return(normalizePath(from))
+    return(normalizePath(from, winslash = "/"))
   }
   message("MOVED.txt names ", from, " as the original output folder, but it no longer ",
           "exists. Give 'readstats =' (and 'source_dir =' for the fragment files) to use them.")
@@ -216,7 +216,7 @@ sepi_read_epidex_matrix <- function(file, path = "") {
 .find_readstats <- function(source_dir, genome, readstats = NULL, verbose = TRUE) {
   if (!is.null(readstats)) {
     if (!file.exists(readstats)) stop("no readstats file at ", readstats, call. = FALSE)
-    return(normalizePath(readstats))
+    return(normalizePath(readstats, winslash = "/"))
   }
   if (is.na(source_dir)) return(NA_character_)
   files <- Sys.glob(file.path(source_dir, "statistics", "*.readstats.csv"))

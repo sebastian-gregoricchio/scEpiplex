@@ -198,7 +198,7 @@ sepi_simulate <- function(n_samples = 3, n_states = 3,
     .msg(verbose, "Writing an epidex-style folder to ", outdir)
     .sim_write(outdir, genome, experiment, counts, keep_cells, frag_tabs, cell_counts,
                readstats, bin_size)
-    outdir <- normalizePath(outdir)
+    outdir <- normalizePath(outdir, winslash = "/")
     obj <- .update_misc(obj, "epidex", list(
       outdir = outdir, source_dir = outdir, genome = genome, experiment = experiment,
       mode = "all", bin_size = bin_size, marks = marks,

@@ -59,7 +59,7 @@ sepi_load_epidex <- function(outdir, genome, experiment, mode = "all", marks = N
                              cells = "whitelist", min_counts = NULL, exclude_samples = NULL,
                              drop_contigs = "_", stats = TRUE, source_dir = NULL,
                              readstats = NULL, n_cores = 1, BPPARAM = NULL, verbose = TRUE) {
-  outdir <- normalizePath(outdir, mustWork = TRUE)
+  outdir <- normalizePath(outdir, mustWork = TRUE, winslash = "/")
   src <- .epidex_source_dir(outdir, source_dir, verbose = verbose)
   h5mu <- .epidex_files(outdir, genome, experiment, mode)$h5mu
   if (!file.exists(h5mu)) stop("no h5mu at ", h5mu, call. = FALSE)

@@ -11,6 +11,7 @@ test_that("chromosome names are converted between styles", {
 })
 
 test_that("bigwigs are written with the expected signal", {
+  skip_on_os("windows")  # rtracklayer's bigWig support
   skip_if_not_installed("rtracklayer")
   obj <- sepi_add_epidex_fragments(sim[, sim$true_type == "cell"], verbose = FALSE)
   out <- local_tmpdir()
@@ -34,6 +35,7 @@ test_that("bigwigs are written with the expected signal", {
 })
 
 test_that("a blacklist in the other naming style is converted and applied", {
+  skip_on_os("windows")  # rtracklayer's bigWig support
   skip_if_not_installed("rtracklayer")
   obj <- sepi_add_epidex_fragments(sim[, sim$true_type == "cell"], verbose = FALSE)
   out <- local_tmpdir()

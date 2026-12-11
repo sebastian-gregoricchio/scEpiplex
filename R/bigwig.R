@@ -14,6 +14,9 @@
 #'   with a larger share of H3K27ac). The fragment files are read twice;
 #' - `"per_cell"`: divided by the number of cells: the average signal per cell.
 #'
+#' Writing bigWig files relies on rtracklayer, whose bigWig support does not
+#' work on Windows; use Linux or macOS for this step.
+#'
 #' Fragments are counted once per line. Chromosome names of the fragment files,
 #' `chrom_sizes` and `blacklist` are converted to the object's style (`chr1` or
 #' `1`) when they differ.
@@ -39,14 +42,17 @@
 #' @return Invisibly, a data.frame of the files written (group, mark, file,
 #'   cells, fragments, scale factor).
 #' @examples
-#' dir <- file.path(tempdir(), "sim_bw")
-#' sim <- sepi_simulate(n_barcodes = 300, outdir = dir, verbose = FALSE)
-#' sim <- sepi_add_epidex_fragments(sim, verbose = FALSE)
-#' files <- sepi_export_bigwigs(sim[, sim$true_type == "cell"], group_by = "sample",
-#'                              outdir = file.path(tempdir(), "tracks"), marks = "H3K27ac",
-#'                              bin_size = 1000, min_cells = 5,
-#'                              chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
-#' files
+#' # rtracklayer's bigWig support does not work on Windows
+#' if (.Platform$OS.type != "windows") {
+#'   dir <- file.path(tempdir(), "sim_bw")
+#'   sim <- sepi_simulate(n_barcodes = 300, outdir = dir, verbose = FALSE)
+#'   sim <- sepi_add_epidex_fragments(sim, verbose = FALSE)
+#'   files <- sepi_export_bigwigs(sim[, sim$true_type == "cell"], group_by = "sample",
+#'                                outdir = file.path(tempdir(), "tracks"), marks = "H3K27ac",
+#'                                bin_size = 1000, min_cells = 5,
+#'                                chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
+#'   files
+#' }
 #' @export
 sepi_export_bigwigs <- function(object, group_by, outdir, marks = NULL, bin_size = 50,
                                 normalization = c("cpm_mark", "cpm_all", "per_cell"),
@@ -199,7 +205,14 @@ sepi_export_bigwigs <- function(object, group_by, outdir, marks = NULL, bin_size
     })
     names(rles) <- names(sums[[gname]])
     file <- file.path(out_dir, paste0(.safe_name(gname), "__", .safe_name(mark), ".bw"))
-    rtracklayer::export.bw(IRanges::RleList(rles, compress = FALSE), con = file)
+    tryCatch(
+      rtracklayer::export.bw(IRanges::RleList(rles, compress = FALSE), con = file),
+      error = function(e) {
+        stop("could not write ", file, ": ", conditionMessage(e),
+             if (.Platform$OS.type == "windows") {
+               " (rtracklayer's bigWig support does not work on Windows)"
+             }, call. = FALSE)
+      })
     out[[gname]] <- data.frame(group = gname, mark = mark, file = file,
                                n_cells = unname(n_cells[[gname]]),
                                n_fragments = unname(n_frag[[gname]]), scale = scale,
