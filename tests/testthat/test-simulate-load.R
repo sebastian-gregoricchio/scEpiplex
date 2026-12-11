@@ -25,6 +25,17 @@ test_that("the simulated folder loads back with the same counts", {
   expect_equal(normalizePath(ep$source_dir), normalizePath(sim_dir))
 })
 
+test_that("the bin size comes from the bin width when the h5mu has no uns/bin_size", {
+  dir <- withr::local_tempdir()
+  file.copy(sim_dir, dir, recursive = TRUE)
+  copy <- file.path(dir, basename(sim_dir))
+  h5mu <- list.files(copy, pattern = "\\.h5mu$", recursive = TRUE, full.names = TRUE)[1]
+  for (m in .h5mu_marks(h5mu)) rhdf5::h5delete(h5mu, paste0("mod/", m, "/uns/bin_size"))
+  obj <- sepi_load_epidex(copy, genome = "toy", experiment = "SIM001", stats = FALSE,
+                          verbose = FALSE)
+  expect_equal(sepi_misc(obj, "epidex")$bin_size, 10000L)
+})
+
 test_that("cells = 'all' with min_counts reaches below the whitelist", {
   obj <- sepi_load_epidex(sim_dir, genome = "toy", experiment = "SIM001", cells = "all",
                           min_counts = 20, stats = FALSE, verbose = FALSE)

@@ -123,7 +123,8 @@ sepi_load_epidex <- function(outdir, genome, experiment, mode = "all", marks = N
 
   bin_size <- tryCatch(as.integer(rhdf5::h5read(h5mu, paste0("mod/", marks[1], "/uns/bin_size"))),
                        error = function(e) NA_integer_)
-  if (length(bin_size) != 1L) bin_size <- NA_integer_
+  # epidex's h5mu may lack uns/bin_size (its h5ad files have it): use the width of the bins
+  if (length(bin_size) != 1L || is.na(bin_size)) bin_size <- .bin_size(obj, marks[1])
   obj <- .update_misc(obj, "epidex", list(outdir = outdir, source_dir = src, genome = genome,
                                           experiment = experiment, mode = mode,
                                           bin_size = bin_size, marks = marks, h5mu = h5mu,
