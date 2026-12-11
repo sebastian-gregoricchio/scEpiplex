@@ -36,9 +36,9 @@ bg_mid <- sepi_simulate(n_barcodes = 2000, mid_tier = "background", seed = 2, ve
 The counts summed over all marks, on a log scale, per sample. `sepi_qc()` cuts at the minima of the density between peaks (dashed lines). Two settings decide what counts as a peak:
 
 - `min_mode_frac` (default 2%): a group must hold at least this share of the sample's barcodes;
-- `valley_ratio` (default 0.8): the minimum between two peaks must be clearly lower than the smaller peak, otherwise the two are one group.
+- `valley_ratio` (default 0.9): the minimum between two peaks must be lower than this fraction of the smaller peak, otherwise the two are one group.
 
-If the density method splits one broad peak or merges two, try `bw_adjust` (lower = finer) or `method = "gmm"` (Gaussian mixture, needs mclust).
+The density is smoothed less than R's default (`bw_adjust = 0.6`), because close peaks (background and shallow cells) merge otherwise. A peak split in two does no harm: both halves get the same enrichment and the same suggestion. If two peaks still merge, lower `bw_adjust`; if a peak splits into many, raise it; or try `method = "gmm"` (Gaussian mixture, needs mclust).
 
 ```{r depth, fig.height = 3.5}
 a <- sepi_qc(cells_mid, verbose = FALSE)

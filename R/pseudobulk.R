@@ -41,8 +41,9 @@ sepi_pseudobulk <- function(object, group_by, marks = NULL, layer = "counts") {
 #' same profile, for growing n. For each group, mark, bin size and n (up to half
 #' the group), `n_pairs` pairs of non-overlapping n-cell sets are drawn and
 #' summed into pseudobulks, and three metrics are computed:
-#' - **reproducibility**: Pearson correlation of log1p CPM between the two
-#'   pseudobulks, over the bins with counts in the whole group;
+#' - **reproducibility**: Pearson correlation between the two pseudobulks of
+#'   log1p(counts / mean counts per bin), over the bins with counts in the whole
+#'   group;
 #' - **recall**: share of the whole group's top `top_frac` bins that are also in
 #'   the top `top_frac` of an n-cell pseudobulk;
 #' - **coverage**: share of bins with at least one count. Shown as context only:
@@ -166,8 +167,11 @@ sepi_min_cells <- function(object, group_by, marks = NULL,
       idx <- sample.int(nc, 2L * n)
       a <- as.numeric(Matrix::rowSums(x[, idx[seq_len(n)], drop = FALSE]))
       b <- as.numeric(Matrix::rowSums(x[, idx[n + seq_len(n)], drop = FALSE]))
-      la <- log1p(a / max(sum(a), 1) * 1e6)
-      lb <- log1p(b / max(sum(b), 1) * 1e6)
+      # counts relative to the average bin: one count weighs the same at every
+      # depth (log1p of CPM gives a single count a huge value in a sparse
+      # pseudobulk, which makes few cells look reproducible)
+      la <- log1p(a / max(mean(a), 1e-12))
+      lb <- log1p(b / max(mean(b), 1e-12))
       r <- if (sum(sig) > 2L) suppressWarnings(stats::cor(la[sig], lb[sig])) else NA_real_
       top_a <- order(-a)[seq_len(k)]
       data.frame(n = n, pair = p, reproducibility = r,

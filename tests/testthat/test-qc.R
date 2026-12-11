@@ -49,9 +49,9 @@ test_that("sepi_check_mixing flags clusters of lower-depth cells", {
 test_that("the cut finders behave", {
   set.seed(1)
   x <- c(rnorm(300, 2, 0.15), rnorm(300, 3.5, 0.15))
-  ct <- scEpiplex:::.cuts_density(x)
+  ct <- scEpiplex:::.cuts_density(x, bw_adjust = 1, valley_ratio = 0.8)
   expect_length(ct, 1L)
   expect_true(ct > 2.3 && ct < 3.2)
-  expect_length(scEpiplex:::.cuts_density(rnorm(500, 3, 0.2)), 0L)
+  expect_length(scEpiplex:::.cuts_density(rnorm(500, 3, 0.2), bw_adjust = 1, valley_ratio = 0.8), 0L)
   expect_equal(scEpiplex:::.merge_small(c(rep(1, 99), 5), cuts = 3, min_frac = 0.02), numeric(0))
 })

@@ -8,7 +8,7 @@ sim_dir <- file.path(tempdir(), "scEpiplex_test_sim")
 sim_marks <- c("H3K27ac", "H3K27me3", "H3K36me3", "H3K4me1", "H3K4me3", "H3K9me3")
 
 if (!file.exists(file.path(sim_dir, "sim.rds"))) {
-  sim <- sepi_simulate(n_samples = 2, n_states = 2, n_barcodes = 600, chroms = 2,
+  sim <- sepi_simulate(n_samples = 2, n_states = 2, n_barcodes = 1200, chroms = 2,
                        chrom_length = 10e6, outdir = sim_dir, seed = 1, verbose = FALSE)
   saveRDS(sim, file.path(sim_dir, "sim.rds"))
 }

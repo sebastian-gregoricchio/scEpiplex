@@ -35,6 +35,9 @@
 #' @param method `"density"` or `"gmm"` (needs the mclust package).
 #' @param min_mode_frac Smallest share of a sample's barcodes a depth group may hold.
 #' @param bw_adjust Bandwidth multiplier of the density estimate (`method = "density"`).
+#'   Below 1 the density follows the data more closely, so close peaks (background
+#'   and shallow cells) are separated; a peak split in two is harmless, since both
+#'   halves get the same enrichment and the same suggestion.
 #' @param valley_ratio A density minimum separates two groups only when it is
 #'   below this fraction of the lower neighbouring peak (`method = "density"`).
 #' @param top_frac Share of bins used as the reference for the enrichment.
@@ -55,7 +58,7 @@
 #' table(sim$qc_depth_group, sim$true_type)
 #' @export
 sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
-                    min_mode_frac = 0.02, bw_adjust = 1, valley_ratio = 0.8, top_frac = 0.05,
+                    min_mode_frac = 0.02, bw_adjust = 0.6, valley_ratio = 0.9, top_frac = 0.05,
                     mad_k = 3, marks = NULL, seed = 1, n_cores = 1, BPPARAM = NULL,
                     verbose = TRUE) {
   .check_seurat(object)
@@ -268,7 +271,7 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
 ## Cut finders ---------------------------------------------------------------
 
 # Minima of a kernel density estimate between its peaks (x on log10 scale).
-.cuts_density <- function(x, min_mode_frac = 0.02, bw_adjust = 1, valley_ratio = 0.8) {
+.cuts_density <- function(x, min_mode_frac = 0.02, bw_adjust = 0.6, valley_ratio = 0.9) {
   x <- x[is.finite(x)]
   n <- length(x)
   if (n < 30L || stats::sd(x) == 0) return(numeric(0))
@@ -301,10 +304,15 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
 .cuts_gmm <- function(x, min_mode_frac = 0.02, max_k = 5L) {
   x <- x[is.finite(x)]
   if (length(x) < 30L || stats::sd(x) == 0) return(numeric(0))
-  fit <- mclust::Mclust(x, G = seq_len(max_k), modelNames = c("E", "V"), verbose = FALSE)
-  if (is.null(fit) || fit$G < 2L) return(numeric(0))
+  # mclustBIC, mclustModel and estep directly: Mclust() evaluates mclustBIC by
+  # name in the caller's frame, which fails when mclust is not attached.
+  bic <- mclust::mclustBIC(x, G = seq_len(max_k), modelNames = c("E", "V"), verbose = FALSE)
+  fit <- mclust::mclustModel(x, bic)
+  if (is.null(fit) || is.null(fit$G) || fit$G < 2L) return(numeric(0))
   grid <- seq(min(x), max(x), length.out = 2048L)
-  cl <- stats::predict(fit, newdata = grid)$classification
+  z <- mclust::estep(data = grid, modelName = fit$modelName, parameters = fit$parameters)$z
+  if (is.null(z) || anyNA(z)) return(numeric(0))
+  cl <- max.col(z, ties.method = "first")
   rk <- rank(as.numeric(fit$parameters$mean), ties.method = "first")[cl]
   cuts <- vapply(seq_len(fit$G - 1L), function(k) {
     i <- which(rk > k)[1]

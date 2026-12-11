@@ -9,8 +9,8 @@ sepi_qc(
   group_by = "sample",
   method = c("density", "gmm"),
   min_mode_frac = 0.02,
-  bw_adjust = 1,
-  valley_ratio = 0.8,
+  bw_adjust = 0.6,
+  valley_ratio = 0.9,
   top_frac = 0.05,
   mad_k = 3,
   marks = NULL,
@@ -30,7 +30,10 @@ sepi_qc(
 
 \item{min_mode_frac}{Smallest share of a sample's barcodes a depth group may hold.}
 
-\item{bw_adjust}{Bandwidth multiplier of the density estimate (\code{method = "density"}).}
+\item{bw_adjust}{Bandwidth multiplier of the density estimate (\code{method = "density"}).
+Below 1 the density follows the data more closely, so close peaks (background
+and shallow cells) are separated; a peak split in two is harmless, since both
+halves get the same enrichment and the same suggestion.}
 
 \item{valley_ratio}{A density minimum separates two groups only when it is
 below this fraction of the lower neighbouring peak (\code{method = "density"}).}
