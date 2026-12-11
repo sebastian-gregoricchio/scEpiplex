@@ -7,9 +7,15 @@
 #' **Depth groups.** Per value of `group_by` (sample), on log10 of the counts
 #' summed over marks:
 #' - `method = "density"`: cuts at the minima of a kernel density estimate
-#'   between its peaks. A peak must hold at least `min_mode_frac` of the
-#'   barcodes, and a minimum must be lower than `valley_ratio` times the lower
-#'   of its two neighbouring peaks; otherwise neighbouring groups are merged.
+#'   between its peaks (the valleys). A valley becomes a cut when its density is
+#'   at most `valley_ratio` times the lower of its two neighbouring peaks and
+#'   each side holds at least `min_mode_frac` of the barcodes. Otherwise it is
+#'   dropped and the two groups are merged; valleys are dropped one at a time,
+#'   the shallowest first. Every valley, with its counts, ratio and whether
+#'   (and why) it was dropped, is printed and stored, and [sepi_plot_depth()]
+#'   draws them on the density curve. A dropped valley between two clear peaks
+#'   (e.g. a background peak cut short by the pipeline's whitelist) can be used
+#'   as a manual cut in [sepi_select_cells()], or `valley_ratio` raised.
 #' - `method = "gmm"`: a Gaussian mixture (mclust, 1 to 5 components chosen by
 #'   BIC); cuts where the most probable component changes.
 #'
@@ -38,8 +44,10 @@
 #'   Below 1 the density follows the data more closely, so close peaks (background
 #'   and shallow cells) are separated; a peak split in two is harmless, since both
 #'   halves get the same enrichment and the same suggestion.
-#' @param valley_ratio A density minimum separates two groups only when it is
-#'   below this fraction of the lower neighbouring peak (`method = "density"`).
+#' @param valley_ratio A valley separates two groups only when its density is at
+#'   most this fraction of the lower neighbouring peak (`method = "density"`).
+#'   Higher values accept shallower valleys (0.9: the valley must be at least
+#'   a tenth below the lower peak).
 #' @param top_frac Share of bins used as the reference for the enrichment.
 #' @param mad_k Number of MADs above the median for the `tail` cut.
 #' @param marks Marks to use; `NULL` for all.
@@ -51,6 +59,9 @@
 #'   `qc_depth_group`, `qc_suggested`, `qc_frac_<mark>` (share of the cell's
 #'   counts) and `qc_enrich_<mark>`. The cuts (log10), tail cuts, enrichment
 #'   table and the suggestion with its reasons are in `sepi_misc(object, "qc")`.
+#'   With `method = "density"` it also holds `valleys` (one row per valley:
+#'   sample, counts, ratio, kept, reason) and `density` (per sample, the
+#'   density curve, its peaks and valleys, used by [sepi_plot_depth()]).
 #' @seealso [sepi_select_cells()], [sepi_plot_qc()]
 #' @examples
 #' sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
@@ -82,14 +93,16 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
 
   # depth groups per sample
   cuts <- list()
+  modes <- list()
   depth <- stats::setNames(rep(NA_character_, length(cells)), cells)
   for (g in names(groups)) {
     cg <- groups[[g]]
     x <- lx[cg]
-    ct <- if (method == "density") {
-      .cuts_density(x, min_mode_frac, bw_adjust, valley_ratio)
+    if (method == "density") {
+      modes[[g]] <- .density_modes(x, min_mode_frac, bw_adjust, valley_ratio)
+      ct <- modes[[g]]$cuts
     } else {
-      .cuts_gmm(x, min_mode_frac)
+      ct <- .cuts_gmm(x, min_mode_frac)
     }
     cuts[[g]] <- ct
     depth[cg] <- paste0("d", findInterval(x, ct) + 1L)
@@ -146,15 +159,36 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
     meta[[paste0("qc_enrich_", m)]] <- enrich[, m]
   }
   object <- SeuratObject::AddMetaData(object, meta)
+  params <- list(group_by = group_by, method = method, min_mode_frac = min_mode_frac,
+                 bw_adjust = bw_adjust, valley_ratio = valley_ratio, top_frac = top_frac,
+                 mad_k = mad_k, marks = marks, seed = seed)
+  valleys <- .valley_table(modes)
   object <- .update_misc(object, "qc", list(
-    params = list(group_by = group_by, method = method, min_mode_frac = min_mode_frac,
-                  bw_adjust = bw_adjust, valley_ratio = valley_ratio, top_frac = top_frac,
-                  mad_k = mad_k, marks = marks, seed = seed),
-    cuts = cuts, tail_cut = tail_cut, scores = scores, suggestion = suggestion,
-    applied = NULL))
+    params = params, cuts = cuts, tail_cut = tail_cut, scores = scores, suggestion = suggestion,
+    density = lapply(modes, function(m) m[c("density", "peaks", "valleys", "n", "x_range")]),
+    valleys = valleys, applied = NULL))
 
-  if (verbose) .print_suggestion(scores, suggestion)
+  if (verbose) .print_suggestion(scores, suggestion, valleys, params)
   object
+}
+
+# All valleys of all samples in one table (NULL for method = "gmm").
+.valley_table <- function(modes) {
+  if (!length(modes)) return(NULL)
+  rows <- lapply(names(modes), function(g) {
+    v <- modes[[g]]$valleys
+    if (is.null(v) || !nrow(v)) return(NULL)
+    data.frame(group = g, counts = round(10^v$log10_counts), log10_counts = v$log10_counts,
+               ratio = v$ratio, kept = v$kept, reason = v$reason, stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, rows)
+  if (is.null(out)) {
+    out <- data.frame(group = character(0), counts = numeric(0), log10_counts = numeric(0),
+                      ratio = numeric(0), kept = logical(0), reason = character(0),
+                      stringsAsFactors = FALSE)
+  }
+  rownames(out) <- NULL
+  out
 }
 
 .enrichment_job <- function(i, marks, object, groups, top_cells, top_frac, seed) {
@@ -251,7 +285,16 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
   stats::median(x) + mad_k * stats::mad(x)
 }
 
-.print_suggestion <- function(scores, suggestion) {
+.print_suggestion <- function(scores, suggestion, valleys = NULL, params = NULL) {
+  if (!is.null(valleys) && nrow(valleys)) {
+    message("Valleys of the depth density (counts summed over marks). ratio = density at the ",
+            "valley / lower neighbouring peak; a valley is a cut when ratio <= valley_ratio (",
+            params$valley_ratio, ") and both sides hold >= min_mode_frac (",
+            params$min_mode_frac, ") of the barcodes:")
+    vt <- valleys[, c("group", "counts", "ratio", "reason")]
+    vt$ratio <- round(vt$ratio, 2)
+    print(vt, row.names = FALSE)
+  }
   wide <- stats::reshape(scores[, c("group", "depth_group", "mark", "scaled")],
                          idvar = c("group", "depth_group"), timevar = "mark",
                          direction = "wide")
@@ -272,18 +315,38 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
 
 # Minima of a kernel density estimate between its peaks (x on log10 scale).
 .cuts_density <- function(x, min_mode_frac = 0.02, bw_adjust = 0.6, valley_ratio = 0.9) {
+  .density_modes(x, min_mode_frac, bw_adjust, valley_ratio)$cuts
+}
+
+# The density of x (log10 scale), its peaks and every valley between two
+# neighbouring peaks. Valleys that are too shallow (density / lower neighbouring
+# peak > valley_ratio) or that leave a group below min_mode_frac are dropped one
+# at a time, the shallowest first, and the ratios are recomputed after each
+# drop. A dropped valley keeps the ratio it had when it was dropped; the kept
+# ones are the cuts.
+.density_modes <- function(x, min_mode_frac = 0.02, bw_adjust = 0.6, valley_ratio = 0.9) {
   x <- x[is.finite(x)]
   n <- length(x)
-  if (n < 30L || stats::sd(x) == 0) return(numeric(0))
+  no_valleys <- data.frame(log10_counts = numeric(0), density = numeric(0), ratio = numeric(0),
+                           kept = logical(0), reason = character(0), stringsAsFactors = FALSE)
+  if (n < 30L || stats::sd(x) == 0) {
+    return(list(cuts = numeric(0), density = NULL, peaks = NULL, valleys = no_valleys))
+  }
   d <- stats::density(x, adjust = bw_adjust, n = 1024L)
   y <- d$y
   xs <- d$x
   peaks <- which(diff(sign(diff(y))) < 0) + 1L
-  if (length(peaks) < 2L) return(numeric(0))
+  out <- list(cuts = numeric(0), density = data.frame(x = xs, y = y),
+              peaks = data.frame(x = xs[peaks], y = y[peaks]), valleys = no_valleys,
+              n = n, x_range = range(x))
+  if (length(peaks) < 2L) return(out)
   valleys <- vapply(seq_len(length(peaks) - 1L), function(k) {
     rng <- peaks[k]:peaks[k + 1L]
     as.integer(rng[which.min(y[rng])])
   }, integer(1))
+  all_valleys <- valleys
+  v_ratio <- rep(NA_real_, length(all_valleys))
+  v_reason <- rep("kept", length(all_valleys))
   repeat {
     if (!length(valleys)) break
     bounds <- c(1L, valleys, length(xs))
@@ -293,11 +356,19 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
     ratio <- y[valleys] / pmin(heights[-length(heights)], heights[-1L])
     small <- mass < min_mode_frac
     bad <- ratio > valley_ratio | small[-length(small)] | small[-1L]
+    j <- match(valleys, all_valleys)
+    v_ratio[j] <- ratio
     if (!any(bad)) break
     cand <- which(bad)
-    valleys <- valleys[-cand[which.max(ratio[cand])]]
+    drop <- cand[which.max(ratio[cand])]
+    v_reason[j[drop]] <- if (ratio[drop] > valley_ratio) "too shallow" else "group below min_mode_frac"
+    valleys <- valleys[-drop]
   }
-  sort(xs[valleys])
+  out$cuts <- sort(xs[valleys])
+  out$valleys <- data.frame(log10_counts = xs[all_valleys], density = y[all_valleys],
+                            ratio = v_ratio, kept = v_reason == "kept", reason = v_reason,
+                            stringsAsFactors = FALSE)
+  out
 }
 
 # Boundaries between the components of a Gaussian mixture (x on log10 scale).

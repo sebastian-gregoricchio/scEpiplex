@@ -35,8 +35,10 @@ Below 1 the density follows the data more closely, so close peaks (background
 and shallow cells) are separated; a peak split in two is harmless, since both
 halves get the same enrichment and the same suggestion.}
 
-\item{valley_ratio}{A density minimum separates two groups only when it is
-below this fraction of the lower neighbouring peak (\code{method = "density"}).}
+\item{valley_ratio}{A valley separates two groups only when its density is at
+most this fraction of the lower neighbouring peak (\code{method = "density"}).
+Higher values accept shallower valleys (0.9: the valley must be at least
+a tenth below the lower peak).}
 
 \item{top_frac}{Share of bins used as the reference for the enrichment.}
 
@@ -57,6 +59,9 @@ The object with the metadata columns \code{nCount_total},
 \code{qc_depth_group}, \code{qc_suggested}, \verb{qc_frac_<mark>} (share of the cell's
 counts) and \verb{qc_enrich_<mark>}. The cuts (log10), tail cuts, enrichment
 table and the suggestion with its reasons are in \code{sepi_misc(object, "qc")}.
+With \code{method = "density"} it also holds \code{valleys} (one row per valley:
+sample, counts, ratio, kept, reason) and \code{density} (per sample, the
+density curve, its peaks and valleys, used by \code{\link[=sepi_plot_depth]{sepi_plot_depth()}}).
 }
 \description{
 Finds the depth groups of each sample and suggests which ones hold cells. It
@@ -68,9 +73,15 @@ that you accept or change with \code{\link[=sepi_select_cells]{sepi_select_cells
 summed over marks:
 \itemize{
 \item \code{method = "density"}: cuts at the minima of a kernel density estimate
-between its peaks. A peak must hold at least \code{min_mode_frac} of the
-barcodes, and a minimum must be lower than \code{valley_ratio} times the lower
-of its two neighbouring peaks; otherwise neighbouring groups are merged.
+between its peaks (the valleys). A valley becomes a cut when its density is
+at most \code{valley_ratio} times the lower of its two neighbouring peaks and
+each side holds at least \code{min_mode_frac} of the barcodes. Otherwise it is
+dropped and the two groups are merged; valleys are dropped one at a time,
+the shallowest first. Every valley, with its counts, ratio and whether
+(and why) it was dropped, is printed and stored, and \code{\link[=sepi_plot_depth]{sepi_plot_depth()}}
+draws them on the density curve. A dropped valley between two clear peaks
+(e.g. a background peak cut short by the pipeline's whitelist) can be used
+as a manual cut in \code{\link[=sepi_select_cells]{sepi_select_cells()}}, or \code{valley_ratio} raised.
 \item \code{method = "gmm"}: a Gaussian mixture (mclust, 1 to 5 components chosen by
 BIC); cuts where the most probable component changes.
 }

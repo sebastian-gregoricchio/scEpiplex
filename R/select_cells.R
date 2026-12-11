@@ -38,7 +38,7 @@ sepi_select_cells <- function(object, keep, cuts = NULL, mad_k = NULL, verbose =
   qc <- .get_misc(object)$qc
   if (is.null(qc)) stop("run sepi_qc() first.", call. = FALSE)
   if (missing(keep) && is.null(cuts)) {
-    .print_suggestion(qc$scores, qc$suggestion)
+    .print_suggestion(qc$scores, qc$suggestion, qc$valleys, qc$params)
     stop("'keep' has no default: name the depth groups to keep (e.g. keep = c(\"d2\", \"d3\")), ",
          "give your own 'cuts', or write keep = \"suggested\" to accept the suggestion above.",
          call. = FALSE)

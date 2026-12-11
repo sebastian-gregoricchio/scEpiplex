@@ -55,3 +55,32 @@ test_that("the cut finders behave", {
   expect_length(scEpiplex:::.cuts_density(rnorm(500, 3, 0.2), bw_adjust = 1, valley_ratio = 0.8), 0L)
   expect_equal(scEpiplex:::.merge_small(c(rep(1, 99), 5), cuts = 3, min_frac = 0.02), numeric(0))
 })
+
+test_that("the density finder reports its peaks and every valley with its ratio", {
+  set.seed(1)
+  x <- c(rnorm(300, 2, 0.15), rnorm(300, 3.5, 0.15))
+  m <- scEpiplex:::.density_modes(x, bw_adjust = 1, valley_ratio = 0.8)
+  expect_equal(m$cuts, scEpiplex:::.cuts_density(x, bw_adjust = 1, valley_ratio = 0.8))
+  expect_gte(nrow(m$peaks), 2L)
+  v <- m$valleys
+  expect_equal(sort(v$log10_counts[v$kept]), m$cuts)
+  expect_true(all(v$ratio[v$kept] <= 0.8))
+  expect_true(all(v$reason[!v$kept] %in% c("too shallow", "group below min_mode_frac")))
+  # with valley_ratio = 0 every valley is too shallow
+  m0 <- scEpiplex:::.density_modes(x, bw_adjust = 1, valley_ratio = 0)
+  expect_length(m0$cuts, 0L)
+  expect_true(nrow(m0$valleys) >= 1L && all(m0$valleys$reason == "too shallow"))
+  expect_true(all(m0$valleys$ratio > 0))
+})
+
+test_that("sepi_qc stores the valleys of each sample, and the kept ones are the cuts", {
+  obj <- sepi_qc(sim, verbose = FALSE)
+  qc <- sepi_misc(obj, "qc")
+  expect_setequal(names(qc$density), names(qc$cuts))
+  v <- qc$valleys
+  expect_true(all(c("group", "counts", "log10_counts", "ratio", "kept", "reason") %in% names(v)))
+  for (g in names(qc$cuts)) {
+    expect_equal(sort(v$log10_counts[v$group == g & v$kept]), unname(qc$cuts[[g]]))
+  }
+  expect_output(sepi_qc(sim), "too shallow|kept")
+})

@@ -42,24 +42,38 @@
 #' coloured by depth group. Suggested cuts from [sepi_qc()] are dashed lines,
 #' cuts applied by [sepi_select_cells()] solid lines.
 #'
+#' With `method = "density"` in [sepi_qc()], the density curve the depth groups
+#' were cut from is drawn over the histogram (scaled to its counts), with its
+#' peaks as red dots and the valleys between neighbouring peaks as blue dots:
+#' filled when the valley became a cut, empty when it was dropped (too shallow
+#' for `valley_ratio`, or leaving a group below `min_mode_frac`). The ratio and
+#' reason of each valley are in `sepi_misc(object, "qc")$valleys`. A dropped
+#' valley between two clear peaks is a candidate for a manual cut in
+#' [sepi_select_cells()]; `label_valleys = TRUE` writes its counts below it.
+#'
 #' @param object A Seurat object (after [sepi_qc()] for groups and cuts).
 #' @param bins Number of histogram bins.
+#' @param density Draw the density curve with its peaks and valleys, when
+#'   [sepi_qc()] stored them (`method = "density"`).
+#' @param label_valleys Write the counts of each valley below its dot.
 #' @return A [sepi_plots][sepi_plots-class] object, one plot per sample.
 #' @examples
 #' sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
 #' sim <- sepi_qc(sim, verbose = FALSE)
-#' sepi_plot_depth(sim)
+#' sepi_plot_depth(sim, label_valleys = TRUE)
 #' @export
-sepi_plot_depth <- function(object, bins = 80) {
+sepi_plot_depth <- function(object, bins = 80, density = TRUE, label_valleys = FALSE) {
   .check_seurat(object)
   f <- .qc_frame(object)
   df <- f$df
   cols <- .depth_colours(levels(df$depth))
+  modes <- if (isTRUE(density)) f$qc$density else NULL
   plots <- lapply(.group_levels(df$group), function(g) {
     d <- df[df$group == g, , drop = FALSE]
     ggplot2::ggplot(d, ggplot2::aes(x = .data$total, fill = .data$depth)) +
       ggplot2::geom_histogram(bins = bins, colour = NA) +
       .cut_lines(f$qc, g) +
+      .density_layers(modes[[g]], d$total, bins, label_valleys) +
       ggplot2::scale_x_log10() +
       ggplot2::scale_fill_manual(values = cols, drop = FALSE) +
       ggplot2::labs(title = g, x = "counts per barcode (all marks)", y = "barcodes",
@@ -68,6 +82,61 @@ sepi_plot_depth <- function(object, bins = 80) {
   })
   names(plots) <- paste0("depth_", .safe_name(.group_levels(df$group)))
   .new_plots(plots)
+}
+
+# The density of sepi_qc() over the histogram of one sample: curve, peaks (red)
+# and valleys (blue; filled = cut, empty = dropped). The density integrates to 1
+# on the log10 scale, so it is multiplied by the number of barcodes it was
+# computed from x the bin width ggplot2 uses for `bins` bins (range / (bins - 1))
+# to match the histogram's counts. It is drawn over the range of those barcodes,
+# so on an object subset after QC it also shows the barcodes removed.
+.density_layers <- function(mode, total, bins, label_valleys = FALSE) {
+  if (is.null(mode) || is.null(mode$density)) return(list())
+  lx <- log10(total[is.finite(total) & total > 0])
+  if (length(lx) < 2L || diff(range(lx)) == 0) return(list())
+  n <- mode$n %||% length(lx)
+  rng <- mode$x_range %||% range(lx)
+  k <- n * diff(range(lx)) / (bins - 1L)
+  in_range <- function(p) {
+    if (is.null(p) || !nrow(p)) return(NULL)
+    names(p)[names(p) == "log10_counts"] <- "x"
+    names(p)[names(p) == "density"] <- "y"
+    p <- p[p$x >= rng[1] & p$x <= rng[2], , drop = FALSE]
+    if (!nrow(p)) return(NULL)
+    p$counts <- 10^p$x
+    p$y <- p$y * k
+    p
+  }
+  dens <- in_range(mode$density)
+  if (is.null(dens)) return(list())
+  peaks <- in_range(mode$peaks)
+  valleys <- in_range(mode$valleys)
+  aes_xy <- ggplot2::aes(x = .data$counts, y = .data$y)
+  out <- list(ggplot2::geom_line(data = dens, mapping = aes_xy, inherit.aes = FALSE,
+                                 colour = "grey15", linewidth = 0.4))
+  if (!is.null(peaks)) {
+    out <- c(out, list(ggplot2::geom_point(data = peaks, mapping = aes_xy, inherit.aes = FALSE,
+                                           colour = "#B2182B", size = 2)))
+  }
+  if (!is.null(valleys)) {
+    for (kept in c(TRUE, FALSE)) {
+      v <- valleys[valleys$kept == kept, , drop = FALSE]
+      if (!nrow(v)) next
+      out <- c(out, list(ggplot2::geom_point(data = v, mapping = aes_xy, inherit.aes = FALSE,
+                                             shape = 21, colour = "#2166AC", stroke = 0.9,
+                                             fill = if (kept) "#2166AC" else "white", size = 2.2)))
+    }
+    if (isTRUE(label_valleys)) {
+      valleys$label <- formatC(round(valleys$counts), format = "d", big.mark = ",")
+      out <- c(out, list(ggplot2::geom_label(data = valleys,
+                                             mapping = ggplot2::aes(x = .data$counts, y = .data$y,
+                                                                    label = .data$label),
+                                             inherit.aes = FALSE, vjust = 1.4, size = 2.8,
+                                             colour = "#2166AC", fill = "white",
+                                             label.padding = ggplot2::unit(0.12, "lines"))))
+    }
+  }
+  out
 }
 
 

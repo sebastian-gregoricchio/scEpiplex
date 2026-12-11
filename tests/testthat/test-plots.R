@@ -33,6 +33,21 @@ test_that("every QC plot builds", {
   expect_no_error(ggplot2::ggplot_build(sepi_plot_depth_cor(embedded)[[1]]))
 })
 
+test_that("the depth plot draws the density with its peaks and valleys", {
+  obj <- sepi_qc(sim, verbose = FALSE)
+  geoms <- function(p) vapply(p$layers, function(l) class(l$geom)[1], character(1))
+  p <- sepi_plot_depth(obj, label_valleys = TRUE)[[1]]
+  expect_true(all(c("GeomLine", "GeomPoint") %in% geoms(p)))
+  if (nrow(sepi_misc(obj, "qc")$valleys)) expect_true("GeomLabel" %in% geoms(p))
+  expect_no_error(ggplot2::ggplot_build(p))
+  p0 <- sepi_plot_depth(obj, density = FALSE)[[1]]
+  expect_false(any(c("GeomLine", "GeomPoint") %in% geoms(p0)))
+  # without stored modes (method = "gmm" or an older object) the plot is a plain histogram
+  old <- obj
+  old@misc$scEpiplex$qc$density <- NULL
+  expect_false("GeomLine" %in% geoms(sepi_plot_depth(old)[[1]]))
+})
+
 test_that("applied cuts are drawn as solid lines and suggested ones dashed", {
   obj <- sepi_qc(sim, verbose = FALSE)
   obj <- sepi_select_cells(obj, keep = "suggested", verbose = FALSE)
