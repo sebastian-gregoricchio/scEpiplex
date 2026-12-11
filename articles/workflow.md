@@ -83,10 +83,12 @@ obj <- sepi_qc(obj)
 #>     1.00
 ```
 
-The table lists, per sample, the depth groups found (`d1` lowest), the
-barcodes in each, the suggestion and the scaled enrichment per mark (0 =
-like the lowest group, 1 = like the top group). The tutorial *Choosing
-QC criteria* explains how to read each plot.
+The table lists, per sample, the depth groups found, the barcodes in
+each, the suggestion and the scaled enrichment per mark (0 = like the
+lowest group, 1 = like the top group). Groups are numbered by depth
+within each sample, from `d1` (fewest counts) to the top group; `tail`
+holds barcodes with far more counts than the cells (doublets, clumps).
+The tutorial *Choosing QC criteria* explains how to read each plot.
 
 ``` r
 

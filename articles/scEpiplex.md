@@ -52,9 +52,13 @@ sepi_marks(obj)
 ## Quality control
 
 [`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md)
-finds the depth groups of each sample (`d1` lowest) and suggests which
-ones are cells, from how much of their signal falls in the bins that
-carry each mark’s signal in the top group. It removes nothing.
+finds the depth groups of each sample and suggests which ones are cells,
+from how much of their signal falls in the bins that carry each mark’s
+signal in the top group. It removes nothing. The groups are numbered by
+depth within each sample, from `d1` (fewest counts) upwards. `tail`
+holds the barcodes with far more counts than the cells, usually doublets
+or clumps. A group’s number says where it sits, not whether it is cells:
+that is what the suggestion decides.
 
 ``` r
 

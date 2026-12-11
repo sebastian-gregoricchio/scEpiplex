@@ -155,11 +155,13 @@ a named list of bins x cells matrices.</p>
 <span><span class="co">#&gt;     0.00</span></span>
 <span><span class="co">#&gt;     0.94</span></span>
 <span><span class="co">#&gt;     1.00</span></span></code></pre></div>
-<p>The table lists, per sample, the depth groups found (<code>d1</code>
-lowest), the barcodes in each, the suggestion and the scaled enrichment
-per mark (0 = like the lowest group, 1 = like the top group). The
-tutorial <em>Choosing QC criteria</em> explains how to read each
-plot.</p>
+<p>The table lists, per sample, the depth groups found, the barcodes in
+each, the suggestion and the scaled enrichment per mark (0 = like the
+lowest group, 1 = like the top group). Groups are numbered by depth
+within each sample, from <code>d1</code> (fewest counts) to the top
+group; <code>tail</code> holds barcodes with far more counts than the
+cells (doublets, clumps). The tutorial <em>Choosing QC criteria</em>
+explains how to read each plot.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_plot_qc.html">sepi_plot_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>

@@ -47,8 +47,55 @@ sepi_plot_depth(a)
 
 ![](qc-criteria_files/figure-html/depth-1.png)
 
-The barcodes above median + 3 MAD of the kept groups form the `tail`:
-doublets and clumps.
+Each colour is a depth group, and the dashed lines are the cuts between
+them.
+
+## What `d1`, `d2`, … and `tail` mean
+
+[`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md)
+puts every barcode in a depth group, stored in the metadata column
+`qc_depth_group`:
+
+- **`d1`, `d2`, `d3`, …** are the peaks found in the sample’s depth
+  distribution, numbered from the lowest depth upwards: `d1` holds the
+  barcodes with the fewest counts. The group with the highest number is
+  the sample’s **top group**, which serves as the reference for the
+  enrichment (next section).
+- **`tail`** holds the barcodes above the tail cut: median + 3 x MAD
+  (`mad_k`) of log10 counts, computed over the groups suggested as
+  cells. These barcodes have far more reads than a typical cell, as
+  doublets and clumps of nuclei do, and they are never suggested.
+
+A group’s number says only where it sits on the depth axis, not what it
+is. Whether a group is made of cells is decided by its enrichment, not
+by its rank. The groups are found in each sample separately, so two
+samples can have a different number of groups, and `d2` of one sample
+need not be the same kind of group as `d2` of another. The metadata
+column `qc_suggested` is `TRUE` for the barcodes of the groups suggested
+as cells.
+
+How many barcodes fell in each group, per sample, and which simulated
+tier each group’s barcodes come from:
+
+``` r
+
+table(a$sample, a$qc_depth_group)
+#>     
+#>       d1  d2  d3 tail
+#>   S1 176 132 285    0
+#>   S2 175 124 275    0
+#>   S3 156 136 286    0
+table(depth_group = a$qc_depth_group, simulated = a$true_tier)
+#>            simulated
+#> depth_group background doublet high mid
+#>        d1          491       0    0  16
+#>        d2           26       0   12 354
+#>        d3            0     100  722  24
+#>        tail          0       0    0   0
+```
+
+With real data there is no truth column: the enrichment, composition and
+per-cell statistics below are what tell the groups apart.
 
 ## Enrichment: is a group made of cells?
 
@@ -150,7 +197,17 @@ sepi_plot_wells(a)
 
 ## Deciding
 
-Accept the suggestion, or state your own choice:
+Accept the suggestion, or state your own choice.
+[`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md)
+writes the choice to `qc_pass` (keep or not) and the reason to
+`qc_reason`:
+
+- `pass`: kept;
+- `group_not_kept`: in a depth group you did not keep;
+- `below_cut`: under your own lower cut (with `cuts =`);
+- `tail`: above the tail cut, recomputed on the groups you kept;
+- `zero_counts`: no counts in at least one mark. These are always
+  removed, because the per-mark LSI needs counts in every mark.
 
 ``` r
 
@@ -177,7 +234,7 @@ table(b$qc_reason, b$true_type)
 #>   pass                   24  720     100
 #>   tail                    0    2       0
 
-# your own groups, per sample if needed
+# your own groups, per sample if needed (here only d3 in every sample)
 b2 <- sepi_select_cells(b, keep = list(S1 = "d3", S2 = "d3", S3 = "d3"), verbose = FALSE)
 # or your own cuts on the counts
 b3 <- sepi_select_cells(b, cuts = list(S1 = c(1500, 20000), S2 = 1500, S3 = 1500), verbose = FALSE)

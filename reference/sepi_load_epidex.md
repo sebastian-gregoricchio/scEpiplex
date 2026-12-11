@@ -136,7 +136,7 @@ folder was renamed or moved again).
 dir <- file.path(tempdir(), "sim_load")
 sim <- sepi_simulate(n_barcodes = 300, outdir = dir, verbose = FALSE)
 obj <- sepi_load_epidex(dir, genome = "toy", experiment = "SIM001")
-#> Cell counts from /tmp/RtmpAo0aEU/sim_load/statistics/cells/toy
+#> Cell counts from /tmp/RtmpVwokcw/sim_load/statistics/cells/toy
 #> 250 cells, 6 marks
 #>   H3K27ac
 #>   H3K27me3
@@ -144,8 +144,8 @@ obj <- sepi_load_epidex(dir, genome = "toy", experiment = "SIM001")
 #>   H3K4me1
 #>   H3K4me3
 #>   H3K9me3
-#> Read statistics from /tmp/RtmpAo0aEU/sim_load/statistics/SIM001__gDNA__toy.readstats.csv
-#> Bin size 10000; fragments from /tmp/RtmpAo0aEU/sim_load
+#> Read statistics from /tmp/RtmpVwokcw/sim_load/statistics/SIM001__gDNA__toy.readstats.csv
+#> Bin size 10000; fragments from /tmp/RtmpVwokcw/sim_load
 head(obj[[]])
 #>                     orig.ident nCount_H3K27ac nFeature_H3K27ac nCount_H3K27me3
 #> SIM001|S1|408328743     SIM001            152              142             136

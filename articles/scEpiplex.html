@@ -117,10 +117,14 @@ before anything is read.</p>
 <div class="section level2">
 <h2 id="quality-control">Quality control<a class="anchor" aria-label="anchor" href="#quality-control"></a>
 </h2>
-<p><code><a href="../reference/sepi_qc.html">sepi_qc()</a></code> finds the depth groups of each sample
-(<code>d1</code> lowest) and suggests which ones are cells, from how
-much of their signal falls in the bins that carry each mark’s signal in
-the top group. It removes nothing.</p>
+<p><code><a href="../reference/sepi_qc.html">sepi_qc()</a></code> finds the depth groups of each sample and
+suggests which ones are cells, from how much of their signal falls in
+the bins that carry each mark’s signal in the top group. It removes
+nothing. The groups are numbered by depth within each sample, from
+<code>d1</code> (fewest counts) upwards. <code>tail</code> holds the
+barcodes with far more counts than the cells, usually doublets or
+clumps. A group’s number says where it sits, not whether it is cells:
+that is what the suggestion decides.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span></span>
