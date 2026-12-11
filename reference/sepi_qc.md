@@ -1,0 +1,154 @@
+# Quality control: depth groups and a suggested cell call
+
+Finds the depth groups of each sample and suggests which ones hold
+cells. It never removes barcodes: it adds metadata columns and stores a
+suggestion that you accept or change with
+[`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md).
+
+## Usage
+
+``` r
+sepi_qc(
+  object,
+  group_by = "sample",
+  method = c("density", "gmm"),
+  min_mode_frac = 0.02,
+  bw_adjust = 1,
+  valley_ratio = 0.8,
+  top_frac = 0.05,
+  mad_k = 3,
+  marks = NULL,
+  seed = 1,
+  n_cores = 1,
+  BPPARAM = NULL,
+  verbose = TRUE
+)
+```
+
+## Arguments
+
+- object:
+
+  A Seurat object with one ChromatinAssay per mark.
+
+- group_by:
+
+  Metadata column whose values get their own thresholds (normally
+  `"sample"`).
+
+- method:
+
+  `"density"` or `"gmm"` (needs the mclust package).
+
+- min_mode_frac:
+
+  Smallest share of a sample's barcodes a depth group may hold.
+
+- bw_adjust:
+
+  Bandwidth multiplier of the density estimate (`method = "density"`).
+
+- valley_ratio:
+
+  A density minimum separates two groups only when it is below this
+  fraction of the lower neighbouring peak (`method = "density"`).
+
+- top_frac:
+
+  Share of bins used as the reference for the enrichment.
+
+- mad_k:
+
+  Number of MADs above the median for the `tail` cut.
+
+- marks:
+
+  Marks to use; `NULL` for all.
+
+- seed:
+
+  Seed for the random halves of the top group.
+
+- n_cores:
+
+  Number of marks scored in parallel (forked processes).
+
+- BPPARAM:
+
+  A BiocParallel parameter object; overrides `n_cores`.
+
+- verbose:
+
+  Print the suggestion.
+
+## Value
+
+The object with the metadata columns `nCount_total`, `qc_depth_group`,
+`qc_suggested`, `qc_frac_<mark>` (share of the cell's counts) and
+`qc_enrich_<mark>`. The cuts (log10), tail cuts, enrichment table and
+the suggestion with its reasons are in `sepi_misc(object, "qc")`.
+
+## Details
+
+**Depth groups.** Per value of `group_by` (sample), on log10 of the
+counts summed over marks:
+
+- `method = "density"`: cuts at the minima of a kernel density estimate
+  between its peaks. A peak must hold at least `min_mode_frac` of the
+  barcodes, and a minimum must be lower than `valley_ratio` times the
+  lower of its two neighbouring peaks; otherwise neighbouring groups are
+  merged.
+
+- `method = "gmm"`: a Gaussian mixture (mclust, 1 to 5 components chosen
+  by BIC); cuts where the most probable component changes.
+
+Groups are named by rank, `d1` (lowest) to `dK`. Barcodes above median +
+`mad_k` x MAD of log10 counts within the suggested groups form the group
+`tail` (doublets, clumps).
+
+**Enrichment.** For each mark, a barcode's share of counts in the top
+`top_frac` bins of the pseudobulk of the sample's highest-depth group. A
+real cell, even a shallow one, puts a large share of its reads in those
+bins; a background barcode spreads them. The reference bins are
+cross-fitted: the top group is split into random halves, bins defined on
+one half score the other half, so the top group does not score itself.
+
+**Suggestion.** Per sample, group and mark, the median enrichment is
+scaled from 0 (lowest group) to 1 (highest group). A group is suggested
+when its scaled enrichment is at least 0.5 in the majority of marks.
+With one depth group only, everything is suggested, with a warning.
+
+## See also
+
+[`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md),
+[`sepi_plot_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_plot_qc.md)
+
+## Examples
+
+``` r
+sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
+sim <- sepi_qc(sim)
+#> Scoring enrichment for 6 marks
+#> Depth groups, barcodes, suggestion and scaled enrichment per mark:
+#>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
+#>     S1          d1  99     FALSE       0        0        0       0       0
+#>     S1          d2  67      TRUE       1        1        1       1       1
+#>     S2          d1  87     FALSE       0        0        0       0       0
+#>     S2          d2  85      TRUE       1        1        1       1       1
+#>     S3          d1 103     FALSE       0        0        0       0       0
+#>     S3          d2  78      TRUE       1        1        1       1       1
+#>  H3K9me3
+#>        0
+#>        1
+#>        0
+#>        1
+#>        0
+#>        1
+#> Next: sepi_select_cells(object, keep = ...), e.g. keep = "suggested" or keep = c("d2", "d3").
+table(sim$qc_depth_group, sim$true_type)
+#>       
+#>        background cell doublet
+#>   d1          172  117       0
+#>   d2            0  199      31
+#>   tail          0    0       0
+```
