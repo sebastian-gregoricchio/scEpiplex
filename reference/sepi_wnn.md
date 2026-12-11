@@ -86,16 +86,16 @@ sim <- sepi_lsi(sim, n = 20, max_dims = 15, verbose = FALSE)
 sim <- sepi_wnn(sim, resolution = c(0.3, 0.8))
 #> Weighted nearest neighbours of 6 marks
 #>   wnn_res.0.3: 3 clusters
-#>   wnn_res.0.8: 3 clusters
+#>   wnn_res.0.8: 4 clusters
 table(sim$wnn_res.0.3, sim$true_state)
 #>    
 #>     state1 state1+state2 state1+state3 state2 state2+state1 state2+state3
-#>   0      0             0             0     73             3             0
-#>   1      0             0             3      0             0             3
-#>   2     62             3             2      0             6             0
+#>   0     90             3             2      0             5             0
+#>   1      0             0             3      0             0             2
+#>   2      0             0             0     77             4             1
 #>    
 #>     state3 state3+state1 state3+state2
-#>   0      0             0             4
-#>   1     64             4             2
-#>   2      0             1             0
+#>   0      0             1             1
+#>   1     96             4             2
+#>   2      0             0             3
 ```

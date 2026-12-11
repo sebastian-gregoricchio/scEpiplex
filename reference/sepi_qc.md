@@ -13,8 +13,8 @@ sepi_qc(
   group_by = "sample",
   method = c("density", "gmm"),
   min_mode_frac = 0.02,
-  bw_adjust = 1,
-  valley_ratio = 0.8,
+  bw_adjust = 0.6,
+  valley_ratio = 0.9,
   top_frac = 0.05,
   mad_k = 3,
   marks = NULL,
@@ -47,6 +47,10 @@ sepi_qc(
 - bw_adjust:
 
   Bandwidth multiplier of the density estimate (`method = "density"`).
+  Below 1 the density follows the data more closely, so close peaks
+  (background and shallow cells) are separated; a peak split in two is
+  harmless, since both halves get the same enrichment and the same
+  suggestion.
 
 - valley_ratio:
 
@@ -130,25 +134,30 @@ sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
 sim <- sepi_qc(sim)
 #> Scoring enrichment for 6 marks
 #> Depth groups, barcodes, suggestion and scaled enrichment per mark:
-#>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
-#>     S1          d1  99     FALSE       0        0        0       0       0
-#>     S1          d2  67      TRUE       1        1        1       1       1
-#>     S2          d1  87     FALSE       0        0        0       0       0
-#>     S2          d2  85      TRUE       1        1        1       1       1
-#>     S3          d1 103     FALSE       0        0        0       0       0
-#>     S3          d2  78      TRUE       1        1        1       1       1
+#>  group depth_group  n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
+#>     S1          d1 71     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S1          d2 28      TRUE    0.97     0.93     1.14    0.99    0.95
+#>     S1          d3 67      TRUE    1.00     1.00     1.00    1.00    1.00
+#>     S2          d1 91     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S2          d2 81      TRUE    1.00     1.00     1.00    1.00    1.00
+#>     S3          d1 53     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S3          d2 50      TRUE    0.93     0.93     0.77    0.85    0.92
+#>     S3          d3 78      TRUE    1.00     1.00     1.00    1.00    1.00
 #>  H3K9me3
-#>        0
-#>        1
-#>        0
-#>        1
-#>        0
-#>        1
+#>     0.00
+#>     0.93
+#>     1.00
+#>     0.00
+#>     1.00
+#>     0.00
+#>     0.95
+#>     1.00
 #> Next: sepi_select_cells(object, keep = ...), e.g. keep = "suggested" or keep = c("d2", "d3").
 table(sim$qc_depth_group, sim$true_type)
 #>       
 #>        background cell doublet
-#>   d1          172  117       0
-#>   d2            0  199      31
+#>   d1          162   53       0
+#>   d2           10  135      14
+#>   d3            0  128      17
 #>   tail          0    0       0
 ```

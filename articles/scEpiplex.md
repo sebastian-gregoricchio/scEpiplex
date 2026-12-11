@@ -60,15 +60,17 @@ carry each mark’s signal in the top group. It removes nothing.
 
 obj <- sepi_qc(obj)
 #>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
-#>     S1          d1 221     FALSE       0        0        0       0       0
-#>     S1          d2 188      TRUE       1        1        1       1       1
-#>     S2          d1 257     FALSE       0        0        0       0       0
-#>     S2          d2 171      TRUE       1        1        1       1       1
+#>     S1          d1 116     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S1          d2 102      TRUE    0.99     1.03     0.95    0.99    1.01
+#>     S1          d3 191      TRUE    1.00     1.00     1.00    1.00    1.00
+#>     S2          d1 250     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S2          d2 178      TRUE    1.00     1.00     1.00    1.00    1.00
 #>  H3K9me3
-#>        0
-#>        1
-#>        0
-#>        1
+#>     0.00
+#>     0.99
+#>     1.00
+#>     0.00
+#>     1.00
 sepi_plot_depth(obj)
 ```
 
@@ -81,8 +83,8 @@ keep; here we take the suggestion and subset.
 
 obj <- sepi_select_cells(obj, keep = "suggested")
 #>  group   n n_pass
-#>     S1 409    188
-#>     S2 428    171
+#>     S1 409    293
+#>     S2 428    178
 obj <- obj[, obj$qc_pass]
 ```
 

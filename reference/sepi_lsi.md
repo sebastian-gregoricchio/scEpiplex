@@ -100,7 +100,7 @@ sim <- sepi_lsi(sim, n = 20, max_dims = 15)
 #> Warning: Some features contain 0 total counts
 #> Warning: Some features contain 0 total counts
 #> Warning: Some features contain 0 total counts
-#>   H3K27ac: dropped component(s) 1, 4; using 13 dimensions
+#>   H3K27ac: dropped component(s) 1; using 14 dimensions
 #>   H3K27me3: dropped component(s) 1; using 14 dimensions
 #>   H3K36me3: dropped component(s) 1; using 14 dimensions
 #>   H3K4me1: dropped component(s) 1; using 14 dimensions
@@ -108,7 +108,7 @@ sim <- sepi_lsi(sim, n = 20, max_dims = 15)
 #>   H3K9me3: dropped component(s) 1; using 14 dimensions
 sepi_misc(sim, "lsi")$dims
 #> $H3K27ac
-#>  [1]  2  3  5  6  7  8  9 10 11 12 13 14 15
+#>  [1]  2  3  4  5  6  7  8  9 10 11 12 13 14 15
 #> 
 #> $H3K27me3
 #>  [1]  2  3  4  5  6  7  8  9 10 11 12 13 14 15

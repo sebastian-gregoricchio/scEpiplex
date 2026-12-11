@@ -67,13 +67,13 @@ sim <- sepi_qc(sim, verbose = FALSE)
 sim <- sepi_select_cells(sim, keep = "suggested")
 #> Cells kept (suggested); 0 barcode(s) with zero counts in a mark excluded:
 #>  group   n n_pass
-#>     S1 166     67
-#>     S2 172     85
-#>     S3 181     78
+#>     S1 166     95
+#>     S2 172     81
+#>     S3 181    128
 #> Subset with: object <- object[, object$qc_pass]
 table(sim$qc_reason, sim$true_type)
 #>                 
 #>                  background cell doublet
-#>   group_not_kept        172  117       0
-#>   pass                    0  199      31
+#>   group_not_kept        162   53       0
+#>   pass                   10  263      31
 ```

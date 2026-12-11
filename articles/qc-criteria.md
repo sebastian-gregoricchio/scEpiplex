@@ -27,12 +27,16 @@ settings decide what counts as a peak:
 
 - `min_mode_frac` (default 2%): a group must hold at least this share of
   the sample’s barcodes;
-- `valley_ratio` (default 0.8): the minimum between two peaks must be
-  clearly lower than the smaller peak, otherwise the two are one group.
+- `valley_ratio` (default 0.9): the minimum between two peaks must be
+  lower than this fraction of the smaller peak, otherwise the two are
+  one group.
 
-If the density method splits one broad peak or merges two, try
-`bw_adjust` (lower = finer) or `method = "gmm"` (Gaussian mixture, needs
-mclust).
+The density is smoothed less than R’s default (`bw_adjust = 0.6`),
+because close peaks (background and shallow cells) merge otherwise. A
+peak split in two does no harm: both halves get the same enrichment and
+the same suggestion. If two peaks still merge, lower `bw_adjust`; if a
+peak splits into many, raise it; or try `method = "gmm"` (Gaussian
+mixture, needs mclust).
 
 ``` r
 
@@ -81,20 +85,26 @@ marks:
 
 sepi_misc(a, "qc")$suggestion
 #>   group depth_group   n suggested                                   reason
-#> 1    S1          d1 308     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 2    S1          d2 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 3    S2          d1 299     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 4    S2          d2 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 5    S3          d1 290     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 6    S3          d2 288      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 1    S1          d1 176     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 2    S1          d2 132      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 3    S1          d3 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 4    S2          d1 175     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 5    S2          d2 124      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 6    S2          d3 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 7    S3          d1 156     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 8    S3          d2 136      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 9    S3          d3 286      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
 sepi_misc(b, "qc")$suggestion
 #>   group depth_group   n suggested                                   reason
-#> 1    S1          d1 308     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 2    S1          d2 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 3    S2          d1 299     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 4    S2          d2 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
-#> 5    S3          d1 290     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
-#> 6    S3          d2 288      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 1    S1          d1 176     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 2    S1          d2 132     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 3    S1          d3 285      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 4    S2          d1 175     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 5    S2          d2 124     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 6    S2          d3 275      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
+#> 7    S3          d1 156     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 8    S3          d2 136     FALSE scaled enrichment >= 0.5 in 0 of 6 marks
+#> 9    S3          d3 286      TRUE scaled enrichment >= 0.5 in 6 of 6 marks
 ```
 
 Sharp marks (H3K4me3, H3K27ac) separate the groups most clearly; broad
@@ -146,26 +156,25 @@ Accept the suggestion, or state your own choice:
 
 a <- sepi_select_cells(a, keep = "suggested")
 #>  group   n n_pass
-#>     S1 593    285
-#>     S2 574    274
-#>     S3 578    287
+#>     S1 593    417
+#>     S2 574    399
+#>     S3 578    422
 table(a$qc_reason, a$true_type)
 #>                 
 #>                  background cell doublet
-#>   group_not_kept        517  380       0
-#>   pass                    0  746     100
-#>   tail                    0    2       0
+#>   group_not_kept        491   16       0
+#>   pass                   26 1112     100
 
 b <- sepi_select_cells(b, keep = "suggested")
 #>  group   n n_pass
 #>     S1 593    285
 #>     S2 574    274
-#>     S3 578    287
+#>     S3 578    285
 table(b$qc_reason, b$true_type)
 #>                 
 #>                  background cell doublet
-#>   group_not_kept        885   12       0
-#>   pass                   26  720     100
+#>   group_not_kept        887   12       0
+#>   pass                   24  720     100
 #>   tail                    0    2       0
 
 # your own groups, per sample if needed
@@ -201,9 +210,10 @@ a <- sepi_lsi(a, n = 30, max_dims = 20, verbose = FALSE)
 a <- sepi_wnn(a, resolution = 0.5, verbose = FALSE)
 sepi_check_mixing(a, cluster_col = "wnn_res.0.5")$summary
 #>   cluster   n frac_not_top flagged
-#> 1       0 291            0   FALSE
-#> 2       1 289            0   FALSE
-#> 3       2 266            0   FALSE
+#> 1       0 411        0.311   FALSE
+#> 2       1 407        0.305   FALSE
+#> 3       2 369        0.309   FALSE
+#> 4       3  51        0.510   FALSE
 sepi_plot_mixing(a, cluster_col = "wnn_res.0.5")
 ```
 

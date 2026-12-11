@@ -62,19 +62,25 @@ from a named list of bins x cells matrices.
 
 obj <- sepi_qc(obj)
 #>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
-#>     S1          d1 498     FALSE       0        0        0       0       0
-#>     S1          d2 371      TRUE       1        1        1       1       1
-#>     S2          d1 497     FALSE       0        0        0       0       0
-#>     S2          d2 353      TRUE       1        1        1       1       1
-#>     S3          d1 454     FALSE       0        0        0       0       0
-#>     S3          d2 418      TRUE       1        1        1       1       1
+#>     S1          d1 258     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S1          d2 240      TRUE    0.98     0.96     0.94    0.98    0.99
+#>     S1          d3 371      TRUE    1.00     1.00     1.00    1.00    1.00
+#>     S2          d1 272     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S2          d2 225      TRUE    0.98     0.97     0.95    0.98    0.98
+#>     S2          d3 353      TRUE    1.00     1.00     1.00    1.00    1.00
+#>     S3          d1 227     FALSE    0.00     0.00     0.00    0.00    0.00
+#>     S3          d2 227      TRUE    0.99     0.99     0.97    1.00    0.99
+#>     S3          d3 418      TRUE    1.00     1.00     1.00    1.00    1.00
 #>  H3K9me3
-#>        0
-#>        1
-#>        0
-#>        1
-#>        0
-#>        1
+#>     0.00
+#>     1.01
+#>     1.00
+#>     0.00
+#>     1.00
+#>     1.00
+#>     0.00
+#>     0.94
+#>     1.00
 ```
 
 The table lists, per sample, the depth groups found (`d1` lowest), the
@@ -110,14 +116,14 @@ suggestion and compare with the truth.
 
 obj <- sepi_select_cells(obj, keep = "suggested")
 #>  group   n n_pass
-#>     S1 869    371
-#>     S2 850    353
-#>     S3 872    418
+#>     S1 869    611
+#>     S2 850    578
+#>     S3 872    645
 table(obj$qc_reason, truth[colnames(obj), "true_type"])
 #>                 
 #>                  background cell doublet
-#>   group_not_kept        792  657       0
-#>   pass                    0  982     160
+#>   group_not_kept        739   18       0
+#>   pass                   53 1621     160
 obj <- obj[, obj$qc_pass]
 ```
 
@@ -155,9 +161,10 @@ sepi_plot_umap(obj, group_by = c("sample", "true_state", "wnn_res.0.3"))
 
 sepi_check_mixing(obj, cluster_col = "wnn_res.0.3")$summary
 #>   cluster   n frac_not_top flagged
-#> 1       0 424            0   FALSE
-#> 2       1 363            0   FALSE
-#> 3       2 355            0   FALSE
+#> 1       0 649        0.354   FALSE
+#> 2       1 553        0.360   FALSE
+#> 3       2 550        0.382   FALSE
+#> 4       3  82        0.646   FALSE
 sepi_plot_mark_weights(obj, group_by = "wnn_res.0.3")
 ```
 
@@ -173,17 +180,18 @@ the embedding.
 mk <- sepi_find_markers(obj, group_by = "wnn_res.0.3")
 head(mk$markers[, c("group", "mark", "region", "log2FC", "pct_in", "pct_out", "p_adj", "direction")])
 #>   group    mark                 region   log2FC pct_in pct_out p_adj direction
-#> 1     0 H3K27ac chr3-17490001-17500000 3.230742  0.708   0.086     0      gain
-#> 2     0 H3K27ac chr3-13290001-13300000 3.149523  0.703   0.093     0      gain
-#> 3     0 H3K27ac   chr1-8220001-8230000 3.128366  0.677   0.091     0      gain
-#> 4     0 H3K27ac chr1-13120001-13130000 3.126165  0.691   0.089     0      gain
-#> 5     0 H3K27ac   chr1-9190001-9200000 3.099635  0.722   0.096     0      gain
-#> 6     0 H3K4me1     chr3-280001-290000 3.093651  0.309   0.042     0      gain
+#> 1     0 H3K4me3 chr1-13160001-13170000 3.353605  0.425   0.049     0      gain
+#> 2     0 H3K27ac chr1-13160001-13170000 3.329644  0.541   0.064     0      gain
+#> 3     0 H3K27ac   chr3-9720001-9730000 3.311857  0.527   0.063     0      gain
+#> 4     0 H3K27ac   chr3-5020001-5030000 3.311854  0.487   0.057     0      gain
+#> 5     0 H3K27ac chr3-17490001-17500000 3.306096  0.505   0.058     0      gain
+#> 6     0 H3K27ac chr3-15090001-15100000 3.304793  0.536   0.062     0      gain
 mk$weights
 #>   group   H3K27ac  H3K27me3  H3K36me3   H3K4me1   H3K4me3   H3K9me3
-#> 1     0 0.1692525 0.1662215 0.1643419 0.1681276 0.1676168 0.1644397
-#> 2     1 0.1660081 0.1669686 0.1672487 0.1669305 0.1641906 0.1686535
-#> 3     2 0.1678582 0.1659954 0.1660788 0.1645491 0.1701638 0.1653548
+#> 1     0 0.1700724 0.1665940 0.1648488 0.1674390 0.1646740 0.1663719
+#> 2     1 0.1669699 0.1668956 0.1664455 0.1668444 0.1642813 0.1685632
+#> 3     2 0.1671091 0.1660288 0.1632364 0.1649214 0.1698485 0.1688558
+#> 4     3 0.1907867 0.1594836 0.1585534 0.1562465 0.1754787 0.1594510
 sepi_plot_markers(obj, mk, top_n = 4, direction = "both")
 ```
 
@@ -196,18 +204,22 @@ sepi_plot_markers(obj, mk, top_n = 4, direction = "both")
 obj <- sepi_min_cells(obj, group_by = "wnn_res.0.3", n_grid = c(10, 20, 50, 100, 200),
                       n_pairs = 10, bin_sizes = 50000)
 #>  group bin_size min_cells                                     limiting_mark
-#>      0    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3
-#>      1    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3
-#>      2    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3
-#>      0    50000        NA                                           H3K4me3
-#>      1    50000        NA                                           H3K4me3
-#>      2    50000        NA                                   H3K4me1,H3K4me3
+#>      0    10000        NA                          H3K36me3,H3K4me1,H3K4me3
+#>      1    10000        NA                                  H3K36me3,H3K4me3
+#>      2    10000        NA                          H3K36me3,H3K4me1,H3K4me3
+#>      3    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3
+#>      0    50000       200                                           H3K4me3
+#>      1    50000       200                                           H3K4me3
+#>      2    50000       100                                           H3K4me1
+#>      3    50000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3
 #>                                    note
 #>  not reached within the cells available
 #>  not reached within the cells available
 #>  not reached within the cells available
 #>  not reached within the cells available
-#>  not reached within the cells available
+#>                                        
+#>                                        
+#>                                        
 #>  not reached within the cells available
 sepi_plot_min_cells(obj)
 ```
@@ -229,12 +241,14 @@ files <- sepi_export_bigwigs(obj, group_by = "wnn_res.0.3", outdir = file.path(d
                              chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
 files[, c("group", "mark", "n_cells", "n_fragments")]
 #>   group     mark n_cells n_fragments
-#> 1     0  H3K27ac     424      277892
-#> 2     1  H3K27ac     363      216006
-#> 3     2  H3K27ac     355      223413
-#> 4     0 H3K27me3     424      306909
-#> 5     1 H3K27me3     363      250972
-#> 6     2 H3K27me3     355      237213
+#> 1     0  H3K27ac     649      295468
+#> 2     1  H3K27ac     553      228781
+#> 3     2  H3K27ac     550      222524
+#> 4     3  H3K27ac      82       43253
+#> 5     0 H3K27me3     649      325389
+#> 6     1 H3K27me3     553      266159
+#> 7     2 H3K27me3     550      235840
+#> 8     3 H3K27me3      82       48408
 ```
 
 `normalization = "cpm_all"` divides by the reads of all marks of the

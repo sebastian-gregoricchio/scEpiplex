@@ -127,12 +127,12 @@ mk <- sepi_find_markers(sim, group_by = "true_state", marks = c("H3K27ac", "H3K4
 #> This message will be shown once per session
 head(mk$markers)
 #>    group    mark                 region    log2FC pct_in pct_out p_val p_adj
-#> 1 state1 H3K4me3 chr1-10720001-10730000 14.709890  0.532   0.000     0     0
-#> 2 state1 H3K4me3 chr3-12600001-12610000  6.829570  0.661   0.007     0     0
-#> 3 state1 H3K27ac   chr2-6630001-6640000  6.790275  0.774   0.007     0     0
-#> 4 state1 H3K4me3 chr2-17460001-17470000  6.582043  0.597   0.007     0     0
-#> 5 state1 H3K27ac   chr3-2540001-2550000  5.914286  0.629   0.015     0     0
-#> 6 state1 H3K27ac   chr3-1040001-1050000  5.644904  0.565   0.015     0     0
+#> 1 state1 H3K4me3 chr1-10720001-10730000 14.514141  0.433   0.000     0     0
+#> 2 state1 H3K4me3 chr3-12600001-12610000  6.911519  0.544   0.006     0     0
+#> 3 state1 H3K4me3 chr2-17460001-17470000  6.672232  0.489   0.006     0     0
+#> 4 state1 H3K27ac   chr3-2540001-2550000  5.854562  0.478   0.012     0     0
+#> 5 state1 H3K27ac   chr2-6630001-6640000  5.632416  0.622   0.012     0     0
+#> 6 state1 H3K4me3   chr1-3290001-3300000  5.572072  0.467   0.012     0     0
 #>   direction rank
 #> 1      gain    1
 #> 2      gain    2

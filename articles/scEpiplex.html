@@ -124,15 +124,17 @@ the top group. It removes nothing.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span></span>
-<span><span class="co">#&gt;     S1          d1 221     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S1          d2 188      TRUE       1        1        1       1       1</span></span>
-<span><span class="co">#&gt;     S2          d1 257     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S2          d2 171      TRUE       1        1        1       1       1</span></span>
+<span><span class="co">#&gt;     S1          d1 116     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S1          d2 102      TRUE    0.99     1.03     0.95    0.99    1.01</span></span>
+<span><span class="co">#&gt;     S1          d3 191      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
+<span><span class="co">#&gt;     S2          d1 250     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S2          d2 178      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
 <span><span class="co">#&gt;  H3K9me3</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     0.99</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_depth.html">sepi_plot_depth</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scEpiplex_files/figure-html/qc-1.png" class="r-plt" alt="" width="504" style="display: block; margin: auto;"></p>
 <p>The dashed lines are the suggested cuts. You decide which groups to
@@ -140,8 +142,8 @@ keep; here we take the suggestion and subset.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">obj</span>, keep <span class="op">=</span> <span class="st">"suggested"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group   n n_pass</span></span>
-<span><span class="co">#&gt;     S1 409    188</span></span>
-<span><span class="co">#&gt;     S2 428    171</span></span>
+<span><span class="co">#&gt;     S1 409    293</span></span>
+<span><span class="co">#&gt;     S2 428    178</span></span>
 <span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj</span><span class="op">[</span>, <span class="va">obj</span><span class="op">$</span><span class="va">qc_pass</span><span class="op">]</span></span></code></pre></div>
 </div>
 <div class="section level2">

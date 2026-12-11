@@ -111,15 +111,15 @@ them.</p>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">sepi_select_cells</span><span class="op">(</span><span class="va">sim</span>, keep <span class="op">=</span> <span class="st">"suggested"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Cells kept (suggested); 0 barcode(s) with zero counts in a mark excluded:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  group   n n_pass</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S1 166     67</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S2 172     85</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     S3 181     78</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S1 166     95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S2 172     81</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S3 181    128</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Subset with: object &lt;- object[, object$qc_pass]</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">qc_reason</span>, <span class="va">sim</span><span class="op">$</span><span class="va">true_type</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  background cell doublet</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   group_not_kept        172  117       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   pass                    0  199      31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   group_not_kept        162   53       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   pass                   10  263      31</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -136,19 +136,25 @@ a named list of bins x cells matrices.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span></span>
-<span><span class="co">#&gt;     S1          d1 498     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S1          d2 371      TRUE       1        1        1       1       1</span></span>
-<span><span class="co">#&gt;     S2          d1 497     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S2          d2 353      TRUE       1        1        1       1       1</span></span>
-<span><span class="co">#&gt;     S3          d1 454     FALSE       0        0        0       0       0</span></span>
-<span><span class="co">#&gt;     S3          d2 418      TRUE       1        1        1       1       1</span></span>
+<span><span class="co">#&gt;     S1          d1 258     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S1          d2 240      TRUE    0.98     0.96     0.94    0.98    0.99</span></span>
+<span><span class="co">#&gt;     S1          d3 371      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
+<span><span class="co">#&gt;     S2          d1 272     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S2          d2 225      TRUE    0.98     0.97     0.95    0.98    0.98</span></span>
+<span><span class="co">#&gt;     S2          d3 353      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
+<span><span class="co">#&gt;     S3          d1 227     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
+<span><span class="co">#&gt;     S3          d2 227      TRUE    0.99     0.99     0.97    1.00    0.99</span></span>
+<span><span class="co">#&gt;     S3          d3 418      TRUE    1.00     1.00     1.00    1.00    1.00</span></span>
 <span><span class="co">#&gt;  H3K9me3</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span>
-<span><span class="co">#&gt;        0</span></span>
-<span><span class="co">#&gt;        1</span></span></code></pre></div>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     1.01</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     1.00</span></span>
+<span><span class="co">#&gt;     0.00</span></span>
+<span><span class="co">#&gt;     0.94</span></span>
+<span><span class="co">#&gt;     1.00</span></span></code></pre></div>
 <p>The table lists, per sample, the depth groups found (<code>d1</code>
 lowest), the barcodes in each, the suggestion and the scaled enrichment
 per mark (0 = like the lowest group, 1 = like the top group). The
@@ -172,14 +178,14 @@ the suggestion and compare with the truth.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_select_cells.html">sepi_select_cells</a></span><span class="op">(</span><span class="va">obj</span>, keep <span class="op">=</span> <span class="st">"suggested"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group   n n_pass</span></span>
-<span><span class="co">#&gt;     S1 869    371</span></span>
-<span><span class="co">#&gt;     S2 850    353</span></span>
-<span><span class="co">#&gt;     S3 872    418</span></span>
+<span><span class="co">#&gt;     S1 869    611</span></span>
+<span><span class="co">#&gt;     S2 850    578</span></span>
+<span><span class="co">#&gt;     S3 872    645</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">obj</span><span class="op">$</span><span class="va">qc_reason</span>, <span class="va">truth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span>, <span class="st">"true_type"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 </span></span>
 <span><span class="co">#&gt;                  background cell doublet</span></span>
-<span><span class="co">#&gt;   group_not_kept        792  657       0</span></span>
-<span><span class="co">#&gt;   pass                    0  982     160</span></span>
+<span><span class="co">#&gt;   group_not_kept        739   18       0</span></span>
+<span><span class="co">#&gt;   pass                   53 1621     160</span></span>
 <span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj</span><span class="op">[</span>, <span class="va">obj</span><span class="op">$</span><span class="va">qc_pass</span><span class="op">]</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -206,9 +212,10 @@ the suggestion and compare with the truth.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sepi_check_mixing.html">sepi_check_mixing</a></span><span class="op">(</span><span class="va">obj</span>, cluster_col <span class="op">=</span> <span class="st">"wnn_res.0.3"</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt;   cluster   n frac_not_top flagged</span></span>
-<span><span class="co">#&gt; 1       0 424            0   FALSE</span></span>
-<span><span class="co">#&gt; 2       1 363            0   FALSE</span></span>
-<span><span class="co">#&gt; 3       2 355            0   FALSE</span></span>
+<span><span class="co">#&gt; 1       0 649        0.354   FALSE</span></span>
+<span><span class="co">#&gt; 2       1 553        0.360   FALSE</span></span>
+<span><span class="co">#&gt; 3       2 550        0.382   FALSE</span></span>
+<span><span class="co">#&gt; 4       3  82        0.646   FALSE</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_mark_weights.html">sepi_plot_mark_weights</a></span><span class="op">(</span><span class="va">obj</span>, group_by <span class="op">=</span> <span class="st">"wnn_res.0.3"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/mixing-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 <p>No cluster is made mostly of mid-depth cells, so depth does not drive
@@ -221,17 +228,18 @@ the embedding.</p>
 <code class="sourceCode R"><span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_find_markers.html">sepi_find_markers</a></span><span class="op">(</span><span class="va">obj</span>, group_by <span class="op">=</span> <span class="st">"wnn_res.0.3"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mk</span><span class="op">$</span><span class="va">markers</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"mark"</span>, <span class="st">"region"</span>, <span class="st">"log2FC"</span>, <span class="st">"pct_in"</span>, <span class="st">"pct_out"</span>, <span class="st">"p_adj"</span>, <span class="st">"direction"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   group    mark                 region   log2FC pct_in pct_out p_adj direction</span></span>
-<span><span class="co">#&gt; 1     0 H3K27ac chr3-17490001-17500000 3.230742  0.708   0.086     0      gain</span></span>
-<span><span class="co">#&gt; 2     0 H3K27ac chr3-13290001-13300000 3.149523  0.703   0.093     0      gain</span></span>
-<span><span class="co">#&gt; 3     0 H3K27ac   chr1-8220001-8230000 3.128366  0.677   0.091     0      gain</span></span>
-<span><span class="co">#&gt; 4     0 H3K27ac chr1-13120001-13130000 3.126165  0.691   0.089     0      gain</span></span>
-<span><span class="co">#&gt; 5     0 H3K27ac   chr1-9190001-9200000 3.099635  0.722   0.096     0      gain</span></span>
-<span><span class="co">#&gt; 6     0 H3K4me1     chr3-280001-290000 3.093651  0.309   0.042     0      gain</span></span>
+<span><span class="co">#&gt; 1     0 H3K4me3 chr1-13160001-13170000 3.353605  0.425   0.049     0      gain</span></span>
+<span><span class="co">#&gt; 2     0 H3K27ac chr1-13160001-13170000 3.329644  0.541   0.064     0      gain</span></span>
+<span><span class="co">#&gt; 3     0 H3K27ac   chr3-9720001-9730000 3.311857  0.527   0.063     0      gain</span></span>
+<span><span class="co">#&gt; 4     0 H3K27ac   chr3-5020001-5030000 3.311854  0.487   0.057     0      gain</span></span>
+<span><span class="co">#&gt; 5     0 H3K27ac chr3-17490001-17500000 3.306096  0.505   0.058     0      gain</span></span>
+<span><span class="co">#&gt; 6     0 H3K27ac chr3-15090001-15100000 3.304793  0.536   0.062     0      gain</span></span>
 <span><span class="va">mk</span><span class="op">$</span><span class="va">weights</span></span>
 <span><span class="co">#&gt;   group   H3K27ac  H3K27me3  H3K36me3   H3K4me1   H3K4me3   H3K9me3</span></span>
-<span><span class="co">#&gt; 1     0 0.1692525 0.1662215 0.1643419 0.1681276 0.1676168 0.1644397</span></span>
-<span><span class="co">#&gt; 2     1 0.1660081 0.1669686 0.1672487 0.1669305 0.1641906 0.1686535</span></span>
-<span><span class="co">#&gt; 3     2 0.1678582 0.1659954 0.1660788 0.1645491 0.1701638 0.1653548</span></span>
+<span><span class="co">#&gt; 1     0 0.1700724 0.1665940 0.1648488 0.1674390 0.1646740 0.1663719</span></span>
+<span><span class="co">#&gt; 2     1 0.1669699 0.1668956 0.1664455 0.1668444 0.1642813 0.1685632</span></span>
+<span><span class="co">#&gt; 3     2 0.1671091 0.1660288 0.1632364 0.1649214 0.1698485 0.1688558</span></span>
+<span><span class="co">#&gt; 4     3 0.1907867 0.1594836 0.1585534 0.1562465 0.1754787 0.1594510</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_markers.html">sepi_plot_markers</a></span><span class="op">(</span><span class="va">obj</span>, <span class="va">mk</span>, top_n <span class="op">=</span> <span class="fl">4</span>, direction <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/markers-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
 </div>
@@ -242,18 +250,22 @@ the embedding.</p>
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_min_cells.html">sepi_min_cells</a></span><span class="op">(</span><span class="va">obj</span>, group_by <span class="op">=</span> <span class="st">"wnn_res.0.3"</span>, n_grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>,</span>
 <span>                      n_pairs <span class="op">=</span> <span class="fl">10</span>, bin_sizes <span class="op">=</span> <span class="fl">50000</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  group bin_size min_cells                                     limiting_mark</span></span>
-<span><span class="co">#&gt;      0    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
-<span><span class="co">#&gt;      1    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
-<span><span class="co">#&gt;      2    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
-<span><span class="co">#&gt;      0    50000        NA                                           H3K4me3</span></span>
-<span><span class="co">#&gt;      1    50000        NA                                           H3K4me3</span></span>
-<span><span class="co">#&gt;      2    50000        NA                                   H3K4me1,H3K4me3</span></span>
+<span><span class="co">#&gt;      0    10000        NA                          H3K36me3,H3K4me1,H3K4me3</span></span>
+<span><span class="co">#&gt;      1    10000        NA                                  H3K36me3,H3K4me3</span></span>
+<span><span class="co">#&gt;      2    10000        NA                          H3K36me3,H3K4me1,H3K4me3</span></span>
+<span><span class="co">#&gt;      3    10000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
+<span><span class="co">#&gt;      0    50000       200                                           H3K4me3</span></span>
+<span><span class="co">#&gt;      1    50000       200                                           H3K4me3</span></span>
+<span><span class="co">#&gt;      2    50000       100                                           H3K4me1</span></span>
+<span><span class="co">#&gt;      3    50000        NA H3K27ac,H3K27me3,H3K36me3,H3K4me1,H3K4me3,H3K9me3</span></span>
 <span><span class="co">#&gt;                                    note</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
-<span><span class="co">#&gt;  not reached within the cells available</span></span>
+<span><span class="co">#&gt;                                        </span></span>
+<span><span class="co">#&gt;                                        </span></span>
+<span><span class="co">#&gt;                                        </span></span>
 <span><span class="co">#&gt;  not reached within the cells available</span></span>
 <span><span class="fu"><a href="../reference/sepi_plot_min_cells.html">sepi_plot_min_cells</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/min-cells-1.png" class="r-plt" alt="" width="810" style="display: block; margin: auto;"></p>
@@ -272,12 +284,14 @@ and coarser bins need fewer cells.</p>
 <span>                             chrom_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="fl">20e6</span>, chr2 <span class="op">=</span> <span class="fl">20e6</span>, chr3 <span class="op">=</span> <span class="fl">20e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">files</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"mark"</span>, <span class="st">"n_cells"</span>, <span class="st">"n_fragments"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   group     mark n_cells n_fragments</span></span>
-<span><span class="co">#&gt; 1     0  H3K27ac     424      277892</span></span>
-<span><span class="co">#&gt; 2     1  H3K27ac     363      216006</span></span>
-<span><span class="co">#&gt; 3     2  H3K27ac     355      223413</span></span>
-<span><span class="co">#&gt; 4     0 H3K27me3     424      306909</span></span>
-<span><span class="co">#&gt; 5     1 H3K27me3     363      250972</span></span>
-<span><span class="co">#&gt; 6     2 H3K27me3     355      237213</span></span></code></pre></div>
+<span><span class="co">#&gt; 1     0  H3K27ac     649      295468</span></span>
+<span><span class="co">#&gt; 2     1  H3K27ac     553      228781</span></span>
+<span><span class="co">#&gt; 3     2  H3K27ac     550      222524</span></span>
+<span><span class="co">#&gt; 4     3  H3K27ac      82       43253</span></span>
+<span><span class="co">#&gt; 5     0 H3K27me3     649      325389</span></span>
+<span><span class="co">#&gt; 6     1 H3K27me3     553      266159</span></span>
+<span><span class="co">#&gt; 7     2 H3K27me3     550      235840</span></span>
+<span><span class="co">#&gt; 8     3 H3K27me3      82       48408</span></span></code></pre></div>
 <p><code>normalization = "cpm_all"</code> divides by the reads of all
 marks of the group, which keeps differences in mark composition between
 clusters; <code>"per_cell"</code> gives the average signal per cell. For
