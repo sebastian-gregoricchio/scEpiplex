@@ -1,0 +1,136 @@
+---
+title: "*scEpiplex*: choosing QC criteria"
+date: "Last update: `r format(Sys.time(), '%d %B %Y')`"
+author:
+- name: "Sebastian Gregoricchio, Ph.D."
+  affiliation:
+    - "Netherlands Cancer Institute, Oncogenomics division, Amsterdam - Netherlands"
+  email: 's.gregoricchio@nki.nl'
+package: "*[scEpiplex](https://sebastian-gregoricchio.github.io/scEpiplex/)*"
+output:
+  prettydoc::html_pretty:
+    highlight: github
+    theme: cayman
+    number_sections: true
+    toc: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.width = 9, fig.height = 5, dpi = 90)
+```
+
+In combinatorial-indexing data, the counts per barcode often form several peaks, not two. Background barcodes sit low; cells sit high; and in between there can be a middle peak that may be real cells with less DNA, or background. This tutorial shows what each quality-control metric measures, how to read each plot, and when to override the suggestion of `sepi_qc()`. Two simulations with a known truth serve as examples: one where the middle tier is cells, one where it is background.
+
+```{r data}
+library(scEpiplex)
+library(ggplot2)
+
+cells_mid <- sepi_simulate(n_barcodes = 2000, mid_tier = "cells", seed = 2, verbose = FALSE)
+bg_mid <- sepi_simulate(n_barcodes = 2000, mid_tier = "background", seed = 2, verbose = FALSE)
+```
+
+
+# Depth: where the groups are
+
+The counts summed over all marks, on a log scale, per sample. `sepi_qc()` cuts at the minima of the density between peaks (dashed lines). Two settings decide what counts as a peak:
+
+- `min_mode_frac` (default 2%): a group must hold at least this share of the sample's barcodes;
+- `valley_ratio` (default 0.8): the minimum between two peaks must be clearly lower than the smaller peak, otherwise the two are one group.
+
+If the density method splits one broad peak or merges two, try `bw_adjust` (lower = finer) or `method = "gmm"` (Gaussian mixture, needs mclust).
+
+```{r depth, fig.height = 3.5}
+a <- sepi_qc(cells_mid, verbose = FALSE)
+b <- sepi_qc(bg_mid, verbose = FALSE)
+sepi_plot_depth(a)
+```
+
+The barcodes above median + 3 MAD of the kept groups form the `tail`: doublets and clumps.
+
+
+# Enrichment: is a group made of cells?
+
+A real cell, even a shallow one, puts a large share of its reads in the bins that carry each mark's signal; a background barcode spreads its reads. For each mark, `sepi_qc()` takes the top 5% bins of the top group's pseudobulk (defined on one half of the top group and scored on the other, so the top group does not score itself) and measures each barcode's share of counts in them.
+
+```{r enrichment-cells, fig.height = 6}
+sepi_plot_enrichment(a)[c("enrichment_H3K4me3", "enrichment_H3K27me3")]
+```
+
+When the middle tier is cells, it scores like the top tier in every mark. When it is background, it scores like the lowest group:
+
+```{r enrichment-bg, fig.height = 6}
+sepi_plot_enrichment(b)[c("enrichment_H3K4me3", "enrichment_H3K27me3")]
+```
+
+The suggestion scales each group's median between the lowest (0) and the top group (1) and keeps the groups at 0.5 or more in the majority of marks:
+
+```{r suggestion}
+sepi_misc(a, "qc")$suggestion
+sepi_misc(b, "qc")$suggestion
+```
+
+Sharp marks (H3K4me3, H3K27ac) separate the groups most clearly; broad marks (H3K27me3, H3K9me3) less. If the sharp marks disagree with the broad ones, look at the plots before accepting.
+
+
+# Composition: whole nuclei or fragments?
+
+The share of each barcode's counts in each mark. A group of whole nuclei with less DNA has the same composition as the top group, only noisier. Pieces of nuclei or ambient DNA tend to be skewed. Differences between samples that hold in every group are properties of the samples, not of depth.
+
+```{r composition, fig.height = 7}
+sepi_plot_composition(a)
+```
+
+
+# Per-cell statistics from the pipeline
+
+Blacklisted fraction, duplication rate, homotone fraction (reads whose two ends carry the same mark) and wells. They are diagnostics, not part of the suggestion: a group with a much higher blacklisted fraction or duplication rate deserves a look, and depth groups concentrated in a few wells point to a technical cause.
+
+```{r stats, fig.height = 8}
+sepi_plot_cell_stats(a)
+sepi_plot_wells(a)
+```
+
+
+# Deciding
+
+Accept the suggestion, or state your own choice:
+
+```{r decide}
+a <- sepi_select_cells(a, keep = "suggested")
+table(a$qc_reason, a$true_type)
+
+b <- sepi_select_cells(b, keep = "suggested")
+table(b$qc_reason, b$true_type)
+
+# your own groups, per sample if needed
+b2 <- sepi_select_cells(b, keep = list(S1 = "d3", S2 = "d3", S3 = "d3"), verbose = FALSE)
+# or your own cuts on the counts
+b3 <- sepi_select_cells(b, cuts = list(S1 = c(1500, 20000), S2 = 1500, S3 = 1500), verbose = FALSE)
+```
+
+`sepi_plot_depth()` now shows the applied cuts as solid lines next to the suggested dashed ones.
+
+```{r applied, fig.height = 3.5}
+sepi_plot_depth(a)
+```
+
+
+# After clustering: did depth leak into the embedding?
+
+If a kept group is not cells after all, or an LSI component still follows depth, cells cluster by depth. `sepi_check_mixing()` flags clusters made mostly of lower-depth cells, and `sepi_plot_depth_cor()` shows which components were left out.
+
+```{r mixing, fig.height = 4}
+a <- a[, a$qc_pass]
+a <- sepi_lsi(a, n = 30, max_dims = 20, verbose = FALSE)
+a <- sepi_wnn(a, resolution = 0.5, verbose = FALSE)
+sepi_check_mixing(a, cluster_col = "wnn_res.0.5")$summary
+sepi_plot_mixing(a, cluster_col = "wnn_res.0.5")
+```
+
+If a cluster is flagged: check the depth-correlation plot (a second component above the threshold can be dropped with `sepi_lsi(..., dims = list(<mark> = 3:30))`), or drop the lower group.
+
+
+```{r session}
+sessionInfo()
+```

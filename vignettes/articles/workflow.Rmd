@@ -1,0 +1,153 @@
+---
+title: "*scEpiplex*: full workflow"
+date: "Last update: `r format(Sys.time(), '%d %B %Y')`"
+author:
+- name: "Sebastian Gregoricchio, Ph.D."
+  affiliation:
+    - "Netherlands Cancer Institute, Oncogenomics division, Amsterdam - Netherlands"
+  email: 's.gregoricchio@nki.nl'
+package: "*[scEpiplex](https://sebastian-gregoricchio.github.io/scEpiplex/)*"
+output:
+  prettydoc::html_pretty:
+    highlight: github
+    theme: cayman
+    number_sections: true
+    toc: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.width = 9, fig.height = 5, dpi = 90)
+```
+
+This tutorial goes through the whole analysis on simulated data: loading, quality control, the per-mark and joint embeddings, clusters and their markers, how many cells a pseudobulk needs, and normalised tracks per cluster. The simulation has three samples, three cell states and six marks, with a known truth for every barcode, so each step can be checked.
+
+For real data, replace the simulation by the pipeline's output folder; every other line stays the same.
+
+
+# Data
+
+```{r simulate}
+library(scEpiplex)
+library(ggplot2)
+
+dir <- file.path(tempdir(), "workflow")
+sim <- sepi_simulate(n_barcodes = 3000, outdir = dir, seed = 1, verbose = FALSE)
+truth <- sim[[]][, c("true_tier", "true_type", "true_state")]
+table(sim$sample, sim$true_tier)
+```
+
+Each sample has background barcodes, a mid-depth tier of real cells with less DNA, a high-depth tier and some doublets. Each sample is mostly one cell state.
+
+
+# Loading
+
+```{r load}
+obj <- sepi_load_epidex(dir, genome = "toy", experiment = "SIM001")
+```
+
+What the loader does with real epidex output:
+
+- reads the h5mu (all marks) and the whitelist with rhdf5, no Python needed;
+- `cells = "all", min_counts = 20` loads barcodes below the pipeline's whitelist too, to see the whole background peak;
+- `exclude_samples = "toRemove"` drops samples before reading;
+- with `stats = TRUE` (default) it adds each cell's blacklisted fraction per mark, duplication rate, homotone fraction and well;
+- for a folder moved by `move_results.sh`, it follows `MOVED.txt` to the original folder for the read statistics and the fragment files (or give `readstats =` and `source_dir =`).
+
+Data from other assays enter through `sepi_create()`, from a named list of bins x cells matrices.
+
+
+# Quality control
+
+```{r qc}
+obj <- sepi_qc(obj)
+```
+
+The table lists, per sample, the depth groups found (`d1` lowest), the barcodes in each, the suggestion and the scaled enrichment per mark (0 = like the lowest group, 1 = like the top group). The tutorial *Choosing QC criteria* explains how to read each plot.
+
+```{r qc-plots, fig.height = 9}
+p <- sepi_plot_qc(obj)
+names(p)
+p[c("depth_S1", "depth_S2", "depth_S3", "composition")]
+```
+
+```{r enrichment, fig.height = 7}
+sepi_plot_enrichment(obj)[c("enrichment_H3K4me3", "enrichment_H3K27ac")]
+```
+
+Here the mid tier scores like the top tier: these are cells. We keep the suggestion and compare with the truth.
+
+```{r select}
+obj <- sepi_select_cells(obj, keep = "suggested")
+table(obj$qc_reason, truth[colnames(obj), "true_type"])
+obj <- obj[, obj$qc_pass]
+```
+
+
+# Per-mark embedding
+
+```{r lsi, fig.height = 6}
+obj <- sepi_lsi(obj, n = 30, max_dims = 20)
+sepi_plot_depth_cor(obj)
+```
+
+```{r umap-marks, fig.height = 7}
+obj <- sepi_umap_marks(obj)
+obj$true_state <- truth[colnames(obj), "true_state"]
+sepi_plot_umap(obj, reduction = paste0("umap_", sepi_marks(obj)), group_by = "true_state",
+               pt_size = 0.3)
+```
+
+
+# Joint embedding and clusters
+
+```{r wnn, fig.height = 4}
+obj <- sepi_wnn(obj, resolution = c(0.3, 0.8))
+sepi_plot_umap(obj, group_by = c("sample", "true_state", "wnn_res.0.3"))
+```
+
+```{r mixing}
+sepi_check_mixing(obj, cluster_col = "wnn_res.0.3")$summary
+sepi_plot_mark_weights(obj, group_by = "wnn_res.0.3")
+```
+
+No cluster is made mostly of mid-depth cells, so depth does not drive the embedding.
+
+
+# What defines each cluster
+
+```{r markers, fig.height = 8}
+mk <- sepi_find_markers(obj, group_by = "wnn_res.0.3")
+head(mk$markers[, c("group", "mark", "region", "log2FC", "pct_in", "pct_out", "p_adj", "direction")])
+mk$weights
+sepi_plot_markers(obj, mk, top_n = 4, direction = "both")
+```
+
+
+# How many cells does a pseudobulk need?
+
+```{r min-cells, fig.height = 9}
+obj <- sepi_min_cells(obj, group_by = "wnn_res.0.3", n_grid = c(10, 20, 50, 100, 200),
+                      n_pairs = 10, bin_sizes = 50000)
+sepi_plot_min_cells(obj)
+```
+
+Two independent sets of n cells should give the same profile; the suggested minimum is the smallest n whose median correlation reaches 0.9. Sharp marks need fewer cells than broad ones at the same bin size, and coarser bins need fewer cells.
+
+
+# Tracks per cluster
+
+```{r bigwig}
+obj <- sepi_add_epidex_fragments(obj)
+files <- sepi_export_bigwigs(obj, group_by = "wnn_res.0.3", outdir = file.path(dir, "tracks"),
+                             marks = c("H3K27ac", "H3K27me3"), bin_size = 200,
+                             chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
+files[, c("group", "mark", "n_cells", "n_fragments")]
+```
+
+`normalization = "cpm_all"` divides by the reads of all marks of the group, which keeps differences in mark composition between clusters; `"per_cell"` gives the average signal per cell. For hg38, `blacklist = Signac::blacklist_hg38_unified` zeroes the blacklisted regions (chromosome names are converted when the styles differ).
+
+
+```{r session}
+sessionInfo()
+```

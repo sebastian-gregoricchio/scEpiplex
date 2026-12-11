@@ -1,0 +1,13 @@
+.Rproj.user
+.Rhistory
+.RData
+.Rdata
+.httr-oauth
+.DS_Store
+.quarto
+/doc/
+/Meta/
+/docs/
+inst/doc
+*.Rproj
+*.zip$

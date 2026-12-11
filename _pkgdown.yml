@@ -1,0 +1,48 @@
+url: https://sebastian-gregoricchio.github.io/scEpiplex/
+
+template:
+  bootstrap: 5
+
+reference:
+- title: Loading
+  contents:
+  - sepi_load_epidex
+  - sepi_add_epidex_fragments
+  - sepi_create
+  - sepi_read_epidex_matrix
+- title: Quality control
+  contents:
+  - sepi_qc
+  - sepi_select_cells
+  - sepi_check_mixing
+- title: Embedding and markers
+  contents:
+  - sepi_lsi
+  - sepi_umap_marks
+  - sepi_wnn
+  - sepi_find_markers
+- title: Pseudobulk and tracks
+  contents:
+  - sepi_pseudobulk
+  - sepi_min_cells
+  - sepi_export_bigwigs
+- title: Plotting
+  contents:
+  - starts_with("sepi_plot")
+  - sepi_plots-class
+  - as_patchwork
+  - theme_sepi
+- title: Simulation
+  contents:
+  - sepi_simulate
+- title: Helpers
+  contents:
+  - sepi_marks
+  - sepi_misc
+
+articles:
+- title: Tutorials
+  navbar: Tutorials
+  contents:
+  - articles/workflow
+  - articles/qc-criteria

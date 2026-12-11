@@ -1,0 +1,96 @@
+---
+title: "scEpiplex: quick start"
+author: "Sebastian Gregoricchio"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{scEpiplex: quick start}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE,
+                      comment = "#>",
+                      message = FALSE,
+                      warning = FALSE,
+                      fig.align = "center",
+                      fig.width = 7,
+                      fig.height = 4,
+                      dpi = 72)
+```
+
+`scEpiplex` analyses single-cell data in which several histone marks are measured in the same cells, such as ChromaPlex data processed by epidex. The data live in one Seurat object with one Signac chromatin assay per mark.
+
+This quick start runs on simulated data, so it needs no download. The full workflow and the choice of quality-control criteria are explained in the two tutorials on the package website.
+
+
+## Simulated data
+
+`sepi_simulate()` writes a folder laid out like epidex output: an h5mu file with all marks, the cell whitelist, fragment files and the per-cell statistics tables. It also returns the object, with the truth of every barcode.
+
+```{r simulate}
+library(scEpiplex)
+
+dir <- file.path(tempdir(), "quickstart")
+sim <- sepi_simulate(n_samples = 2, n_states = 2, n_barcodes = 1000, chroms = 2,
+                     chrom_length = 10e6, outdir = dir, verbose = FALSE)
+table(sim$sample, sim$true_type)
+```
+
+
+## Loading
+
+With real data, `outdir` is the pipeline's output folder (or the destination of `move_results.sh`); `exclude_samples = "toRemove"` drops wells you do not want before anything is read.
+
+```{r load}
+obj <- sepi_load_epidex(dir, genome = "toy", experiment = "SIM001", verbose = FALSE)
+obj
+sepi_marks(obj)
+```
+
+
+## Quality control
+
+`sepi_qc()` finds the depth groups of each sample (`d1` lowest) and suggests which ones are cells, from how much of their signal falls in the bins that carry each mark's signal in the top group. It removes nothing.
+
+```{r qc, fig.height = 3}
+obj <- sepi_qc(obj)
+sepi_plot_depth(obj)
+```
+
+The dashed lines are the suggested cuts. You decide which groups to keep; here we take the suggestion and subset.
+
+```{r select}
+obj <- sepi_select_cells(obj, keep = "suggested")
+obj <- obj[, obj$qc_pass]
+```
+
+
+## Embedding
+
+`sepi_lsi()` runs TF-IDF and SVD per mark and leaves out the components that follow sequencing depth (red points); `sepi_wnn()` combines the marks.
+
+```{r lsi, fig.height = 4.5}
+obj <- sepi_lsi(obj, n = 20, max_dims = 15, verbose = FALSE)
+sepi_plot_depth_cor(obj)
+```
+
+```{r wnn, fig.height = 3.5}
+obj <- sepi_wnn(obj, resolution = 0.5, verbose = FALSE)
+sepi_plot_umap(obj, group_by = c("sample", "wnn_res.0.5"))
+```
+
+Every plot function returns a `sepi_plots` object: printing it draws all plots, `p[[1]]` or `p$name` gives one ggplot, and `p & theme(...)` changes all of them.
+
+
+## Next steps
+
+- `sepi_find_markers()`: the region and mark combinations that define each cluster;
+- `sepi_min_cells()`: how many cells a pseudobulk needs;
+- `sepi_add_epidex_fragments()` and `sepi_export_bigwigs()`: normalised tracks per cluster.
+
+```{r session}
+sessionInfo()
+```
