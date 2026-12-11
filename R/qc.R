@@ -304,16 +304,20 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
 .cuts_gmm <- function(x, min_mode_frac = 0.02, max_k = 5L) {
   x <- x[is.finite(x)]
   if (length(x) < 30L || stats::sd(x) == 0) return(numeric(0))
-  # mclustBIC, mclustModel and estep directly: Mclust() evaluates mclustBIC by
-  # name in the caller's frame, which fails when mclust is not attached.
-  bic <- mclust::mclustBIC(x, G = seq_len(max_k), modelNames = c("E", "V"), verbose = FALSE)
-  fit <- mclust::mclustModel(x, bic)
-  if (is.null(fit) || is.null(fit$G) || fit$G < 2L) return(numeric(0))
   grid <- seq(min(x), max(x), length.out = 2048L)
-  z <- mclust::estep(data = grid, modelName = fit$modelName, parameters = fit$parameters)$z
-  if (is.null(z) || anyNA(z)) return(numeric(0))
-  cl <- max.col(z, ties.method = "first")
-  rk <- rank(as.numeric(fit$parameters$mean), ties.method = "first")[cl]
+  # mclust's functions look up each other by name in the caller's frame (Mclust
+  # calls mclustBIC, mclustModel calls summaryMclustBIC), which fails unless
+  # mclust is attached: attach it for this call only (withr detaches it again
+  # if it was not attached before).
+  fit <- withr::with_package("mclust", {
+    m <- mclust::Mclust(x, G = seq_len(max_k), modelNames = c("E", "V"), verbose = FALSE)
+    if (is.null(m) || m$G < 2L) NULL else
+      list(G = m$G, mean = as.numeric(m$parameters$mean),
+           cl = stats::predict(m, newdata = grid)$classification)
+  })
+  if (is.null(fit)) return(numeric(0))
+  cl <- fit$cl
+  rk <- rank(fit$mean, ties.method = "first")[cl]
   cuts <- vapply(seq_len(fit$G - 1L), function(k) {
     i <- which(rk > k)[1]
     if (is.na(i)) NA_real_ else grid[i]

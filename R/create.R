@@ -67,7 +67,7 @@ sepi_create <- function(counts, sample = NULL, metadata = NULL, fragments = NULL
     mat <- mat[keep, , drop = FALSE]
     ranges <- ranges[keep]
     if (!nrow(mat)) stop("no bins with counts left for ", m, ".", call. = FALSE)
-    rownames(mat) <- Signac::GRangesToString(ranges, sep = c("-", "-"))
+    rownames(mat) <- .granges_to_strings(ranges)
     assay <- Signac::CreateChromatinAssay(counts = mat, ranges = ranges, sep = c("-", "-"),
                                           verbose = FALSE)
     if (is.null(obj)) {

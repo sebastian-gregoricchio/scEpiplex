@@ -50,6 +50,13 @@
 # Whole numbers as text without scientific notation (paste() writes 1e+05).
 .int_text <- function(x) format(x, scientific = FALSE, trim = TRUE)
 
+# GRanges to Signac feature names "chrom-start-end" (1-based start), as
+# Signac's GRangesToString() did before Signac 1.17 deprecated it.
+.granges_to_strings <- function(gr) {
+  paste0(as.character(GenomicRanges::seqnames(gr)), "-", .int_text(GenomicRanges::start(gr)), "-",
+         .int_text(GenomicRanges::end(gr)))
+}
+
 # Chromosome of Signac feature names "chrom-start-end".
 .feature_chrom <- function(x) sub("-[0-9]+-[0-9]+$", "", as.character(x))
 
