@@ -10,7 +10,13 @@ solid lines.
 ## Usage
 
 ``` r
-sepi_plot_depth(object, bins = 80, density = TRUE, label_valleys = FALSE)
+sepi_plot_depth(
+  object,
+  bins = 80,
+  density = TRUE,
+  label_valleys = FALSE,
+  min_height = 0.02
+)
 ```
 
 ## Arguments
@@ -35,6 +41,11 @@ sepi_plot_depth(object, bins = 80, density = TRUE, label_valleys = FALSE)
 
   Write the counts of each valley below its dot.
 
+- min_height:
+
+  Peaks and dropped valleys lower than this fraction of the highest peak
+  are not drawn.
+
 ## Value
 
 A
@@ -53,7 +64,9 @@ or leaving a group below `min_mode_frac`). The ratio and reason of each
 valley are in `sepi_misc(object, "qc")$valleys`. A dropped valley
 between two clear peaks is a candidate for a manual cut in
 [`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md);
-`label_valleys = TRUE` writes its counts below it.
+`label_valleys = TRUE` writes its counts below it. Peaks and dropped
+valleys lower than `min_height` times the highest peak (made by a few
+outlier barcodes) are not drawn; kept valleys always are.
 
 ## Examples
 

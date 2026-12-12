@@ -62,9 +62,13 @@ puts every barcode in a depth group, stored in the metadata column
   the sample’s **top group**, which serves as the reference for the
   enrichment (next section).
 - **`tail`** holds the barcodes above the tail cut: median + 3 x MAD
-  (`mad_k`) of log10 counts, computed over the groups suggested as
-  cells. These barcodes have far more reads than a typical cell, as
-  doublets and clumps of nuclei do, and they are never suggested.
+  (`mad_k`) of log10 counts of the highest depth group suggested as
+  cells. These barcodes have far more reads than the cells of that
+  group, as clumps of nuclei and the deepest doublets do, and they are
+  never suggested. The cut is computed on one group because several
+  groups together spread over a wide range and would put it far above
+  the cells. Doublets whose counts lie within the spread of single cells
+  cannot be found from depth.
 
 A group’s number says only where it sits on the depth axis, not what it
 is. Whether a group is made of cells is decided by its enrichment, not
@@ -83,15 +87,15 @@ table(a$sample, a$qc_depth_group)
 #>     
 #>       d1  d2  d3 tail
 #>   S1 176 132 285    0
-#>   S2 175 124 275    0
-#>   S3 156 136 286    0
+#>   S2 175 124 274    1
+#>   S3 156 136 285    1
 table(depth_group = a$qc_depth_group, simulated = a$true_tier)
 #>            simulated
 #> depth_group background doublet high mid
 #>        d1          491       0    0  16
 #>        d2           26       0   12 354
-#>        d3            0     100  722  24
-#>        tail          0       0    0   0
+#>        d3            0     100  720  24
+#>        tail          0       0    2   0
 ```
 
 With real data there is no truth column: the enrichment, composition and
@@ -205,7 +209,8 @@ writes the choice to `qc_pass` (keep or not) and the reason to
 - `pass`: kept;
 - `group_not_kept`: in a depth group you did not keep;
 - `below_cut`: under your own lower cut (with `cuts =`);
-- `tail`: above the tail cut, recomputed on the groups you kept;
+- `tail`: above the tail cut, recomputed on the highest of the groups
+  you kept;
 - `zero_counts`: no counts in at least one mark. These are always
   removed, because the per-mark LSI needs counts in every mark.
 
@@ -214,13 +219,14 @@ writes the choice to `qc_pass` (keep or not) and the reason to
 a <- sepi_select_cells(a, keep = "suggested")
 #>  group   n n_pass
 #>     S1 593    417
-#>     S2 574    399
-#>     S3 578    422
+#>     S2 574    398
+#>     S3 578    421
 table(a$qc_reason, a$true_type)
 #>                 
 #>                  background cell doublet
 #>   group_not_kept        491   16       0
-#>   pass                   26 1112     100
+#>   pass                   26 1110     100
+#>   tail                    0    2       0
 
 b <- sepi_select_cells(b, keep = "suggested")
 #>  group   n n_pass
@@ -267,10 +273,10 @@ a <- sepi_lsi(a, n = 30, max_dims = 20, verbose = FALSE)
 a <- sepi_wnn(a, resolution = 0.5, verbose = FALSE)
 sepi_check_mixing(a, cluster_col = "wnn_res.0.5")$summary
 #>   cluster   n frac_not_top flagged
-#> 1       0 411        0.311   FALSE
-#> 2       1 407        0.305   FALSE
-#> 3       2 369        0.309   FALSE
-#> 4       3  51        0.510   FALSE
+#> 1       0 409        0.313   FALSE
+#> 2       1 399        0.311   FALSE
+#> 3       2 376        0.303   FALSE
+#> 4       3  52        0.500   FALSE
 sepi_plot_mixing(a, cluster_col = "wnn_res.0.5")
 ```
 

@@ -99,7 +99,8 @@ upper cut, the tail cut is recomputed on the cells above the lower one.</p></dd>
     <p><code>keep</code> has no default, so the choice is always stated: name the depth groups
 to keep, give your own cuts, or write <code>keep = "suggested"</code> to accept the
 suggestion of <code><a href="sepi_qc.html">sepi_qc()</a></code>. The <code>tail</code> cut (median + <code>mad_k</code> x MAD of log10
-counts) is recomputed on the kept cells of each sample. Barcodes with zero
+counts) is recomputed for each sample on the highest depth group among the
+kept barcodes (with <code>cuts</code>: above the lower cut). Barcodes with zero
 counts in any mark are always excluded, because the per-mark LSI cannot use
 them.</p>
     </div>

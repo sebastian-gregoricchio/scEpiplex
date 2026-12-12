@@ -122,8 +122,11 @@ counts summed over marks:
   by BIC); cuts where the most probable component changes.
 
 Groups are named by rank, `d1` (lowest) to `dK`. Barcodes above median +
-`mad_k` x MAD of log10 counts within the suggested groups form the group
-`tail` (doublets, clumps).
+`mad_k` x MAD of log10 counts of the highest suggested depth group form
+the group `tail` (clumps, and doublets with the most counts). The cut is
+computed on one depth group: over several groups the spread would put it
+far above the cells. Doublets within the spread of single cells are not
+found by depth.
 
 **Enrichment.** For each mark, a barcode's share of counts in the top
 `top_frac` bins of the pseudobulk of the sample's highest-depth group. A

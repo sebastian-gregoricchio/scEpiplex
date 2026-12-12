@@ -55,8 +55,9 @@ The object with the metadata columns `qc_pass` (logical) and `qc_reason`
 groups to keep, give your own cuts, or write `keep = "suggested"` to
 accept the suggestion of
 [`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md).
-The `tail` cut (median + `mad_k` x MAD of log10 counts) is recomputed on
-the kept cells of each sample. Barcodes with zero counts in any mark are
+The `tail` cut (median + `mad_k` x MAD of log10 counts) is recomputed
+for each sample on the highest depth group among the kept barcodes (with
+`cuts`: above the lower cut). Barcodes with zero counts in any mark are
 always excluded, because the per-mark LSI cannot use them.
 
 ## Examples

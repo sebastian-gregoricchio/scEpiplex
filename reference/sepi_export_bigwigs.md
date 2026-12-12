@@ -126,11 +126,11 @@ if (.Platform$OS.type != "windows") {
                                chrom_sizes = c(chr1 = 20e6, chr2 = 20e6, chr3 = 20e6))
   files
 }
-#> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpPGoK6e/tracks/sample
+#> Writing 3 group(s) x 1 mark(s) to /tmp/RtmpDrL3jO/tracks/sample
 #>   group    mark                                         file n_cells
-#> 1    S1 H3K27ac /tmp/RtmpPGoK6e/tracks/sample/S1__H3K27ac.bw      50
-#> 2    S2 H3K27ac /tmp/RtmpPGoK6e/tracks/sample/S2__H3K27ac.bw      48
-#> 3    S3 H3K27ac /tmp/RtmpPGoK6e/tracks/sample/S3__H3K27ac.bw      53
+#> 1    S1 H3K27ac /tmp/RtmpDrL3jO/tracks/sample/S1__H3K27ac.bw      50
+#> 2    S2 H3K27ac /tmp/RtmpDrL3jO/tracks/sample/S2__H3K27ac.bw      48
+#> 3    S3 H3K27ac /tmp/RtmpDrL3jO/tracks/sample/S3__H3K27ac.bw      53
 #>   n_fragments    scale
 #> 1       17164 58.26148
 #> 2       17488 57.18207

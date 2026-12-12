@@ -159,8 +159,11 @@ as a manual cut in <code><a href="sepi_select_cells.html">sepi_select_cells()</a
 <li><p><code>method = "gmm"</code>: a Gaussian mixture (mclust, 1 to 5 components chosen by
 BIC); cuts where the most probable component changes.</p></li>
 </ul><p>Groups are named by rank, <code>d1</code> (lowest) to <code>dK</code>. Barcodes above
-median + <code>mad_k</code> x MAD of log10 counts within the suggested groups form the
-group <code>tail</code> (doublets, clumps).</p>
+median + <code>mad_k</code> x MAD of log10 counts of the highest suggested depth group
+form the group <code>tail</code> (clumps, and doublets with the most counts). The cut is
+computed on one depth group: over several groups the spread would put it far
+above the cells. Doublets within the spread of single cells are not found by
+depth.</p>
 <p><strong>Enrichment.</strong> For each mark, a barcode's share of counts in the top
 <code>top_frac</code> bins of the pseudobulk of the sample's highest-depth group. A
 real cell, even a shallow one, puts a large share of its reads in those bins;

@@ -53,7 +53,13 @@ cuts applied by <code><a href="sepi_select_cells.html">sepi_select_cells()</a></
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sepi_plot_depth</span><span class="op">(</span><span class="va">object</span>, bins <span class="op">=</span> <span class="fl">80</span>, density <span class="op">=</span> <span class="cn">TRUE</span>, label_valleys <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sepi_plot_depth</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  bins <span class="op">=</span> <span class="fl">80</span>,</span>
+<span>  density <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  label_valleys <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  min_height <span class="op">=</span> <span class="fl">0.02</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -76,6 +82,11 @@ cuts applied by <code><a href="sepi_select_cells.html">sepi_select_cells()</a></
 <dt id="arg-label-valleys">label_valleys<a class="anchor" aria-label="anchor" href="#arg-label-valleys"></a></dt>
 <dd><p>Write the counts of each valley below its dot.</p></dd>
 
+
+<dt id="arg-min-height">min_height<a class="anchor" aria-label="anchor" href="#arg-min-height"></a></dt>
+<dd><p>Peaks and dropped valleys lower than this fraction of the
+highest peak are not drawn.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -90,7 +101,9 @@ filled when the valley became a cut, empty when it was dropped (too shallow
 for <code>valley_ratio</code>, or leaving a group below <code>min_mode_frac</code>). The ratio and
 reason of each valley are in <code>sepi_misc(object, "qc")$valleys</code>. A dropped
 valley between two clear peaks is a candidate for a manual cut in
-<code><a href="sepi_select_cells.html">sepi_select_cells()</a></code>; <code>label_valleys = TRUE</code> writes its counts below it.</p>
+<code><a href="sepi_select_cells.html">sepi_select_cells()</a></code>; <code>label_valleys = TRUE</code> writes its counts below it.
+Peaks and dropped valleys lower than <code>min_height</code> times the highest peak
+(made by a few outlier barcodes) are not drawn; kept valleys always are.</p>
     </div>
 
     <div class="section level2">
