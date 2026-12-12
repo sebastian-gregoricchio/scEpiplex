@@ -67,7 +67,7 @@ Gregoricchio, Ph.D.</h4>
 Netherlands<br><a class="author_email" href="mailto:#"></a><a href="mailto:s.gregoricchio@nki.nl" class="email">s.gregoricchio@nki.nl</a>
       </address>
                   
-            <h4 data-toc-skip class="date">Last update: 11 December
+            <h4 data-toc-skip class="date">Last update: 12 December
 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sebastian-gregoricchio/scEpiplex/blob/main/vignettes/articles/workflow.Rmd" class="external-link"><code>vignettes/articles/workflow.Rmd</code></a></small>
@@ -135,6 +135,13 @@ a named list of bins x cells matrices.</p>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  group counts ratio reason</span></span>
+<span><span class="co">#&gt;     S1    263  0.69   kept</span></span>
+<span><span class="co">#&gt;     S1   1070  0.40   kept</span></span>
+<span><span class="co">#&gt;     S2    278  0.63   kept</span></span>
+<span><span class="co">#&gt;     S2   1061  0.40   kept</span></span>
+<span><span class="co">#&gt;     S3    259  0.62   kept</span></span>
+<span><span class="co">#&gt;     S3    982  0.47   kept</span></span>
 <span><span class="co">#&gt;  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span></span>
 <span><span class="co">#&gt;     S1          d1 258     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
 <span><span class="co">#&gt;     S1          d2 240      TRUE    0.98     0.96     0.94    0.98    0.99</span></span>

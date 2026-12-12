@@ -61,6 +61,13 @@ from a named list of bins x cells matrices.
 ``` r
 
 obj <- sepi_qc(obj)
+#>  group counts ratio reason
+#>     S1    263  0.69   kept
+#>     S1   1070  0.40   kept
+#>     S2    278  0.63   kept
+#>     S2   1061  0.40   kept
+#>     S3    259  0.62   kept
+#>     S3    982  0.47   kept
 #>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
 #>     S1          d1 258     FALSE    0.00     0.00     0.00    0.00    0.00
 #>     S1          d2 240      TRUE    0.98     0.96     0.94    0.98    0.99

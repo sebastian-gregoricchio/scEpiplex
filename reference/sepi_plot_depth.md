@@ -10,7 +10,7 @@ solid lines.
 ## Usage
 
 ``` r
-sepi_plot_depth(object, bins = 80)
+sepi_plot_depth(object, bins = 80, density = TRUE, label_valleys = FALSE)
 ```
 
 ## Arguments
@@ -25,16 +25,40 @@ sepi_plot_depth(object, bins = 80)
 
   Number of histogram bins.
 
+- density:
+
+  Draw the density curve with its peaks and valleys, when
+  [`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md)
+  stored them (`method = "density"`).
+
+- label_valleys:
+
+  Write the counts of each valley below its dot.
+
 ## Value
 
 A
 [sepi_plots](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_plots-class.md)
 object, one plot per sample.
 
+## Details
+
+With `method = "density"` in
+[`sepi_qc()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_qc.md),
+the density curve the depth groups were cut from is drawn over the
+histogram (scaled to its counts), with its peaks as red dots and the
+valleys between neighbouring peaks as blue dots: filled when the valley
+became a cut, empty when it was dropped (too shallow for `valley_ratio`,
+or leaving a group below `min_mode_frac`). The ratio and reason of each
+valley are in `sepi_misc(object, "qc")$valleys`. A dropped valley
+between two clear peaks is a candidate for a manual cut in
+[`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md);
+`label_valleys = TRUE` writes its counts below it.
+
 ## Examples
 
 ``` r
 sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
 sim <- sepi_qc(sim, verbose = FALSE)
-sepi_plot_depth(sim)
+sepi_plot_depth(sim, label_valleys = TRUE)
 ```

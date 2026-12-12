@@ -99,8 +99,10 @@ halves get the same enrichment and the same suggestion.</p></dd>
 
 
 <dt id="arg-valley-ratio">valley_ratio<a class="anchor" aria-label="anchor" href="#arg-valley-ratio"></a></dt>
-<dd><p>A density minimum separates two groups only when it is
-below this fraction of the lower neighbouring peak (<code>method = "density"</code>).</p></dd>
+<dd><p>A valley separates two groups only when its density is at
+most this fraction of the lower neighbouring peak (<code>method = "density"</code>).
+Higher values accept shallower valleys (0.9: the valley must be at least
+a tenth below the lower peak).</p></dd>
 
 
 <dt id="arg-top-frac">top_frac<a class="anchor" aria-label="anchor" href="#arg-top-frac"></a></dt>
@@ -136,15 +138,24 @@ below this fraction of the lower neighbouring peak (<code>method = "density"</co
     <p>The object with the metadata columns <code>nCount_total</code>,
 <code>qc_depth_group</code>, <code>qc_suggested</code>, <code>qc_frac_&lt;mark&gt;</code> (share of the cell's
 counts) and <code>qc_enrich_&lt;mark&gt;</code>. The cuts (log10), tail cuts, enrichment
-table and the suggestion with its reasons are in <code>sepi_misc(object, "qc")</code>.</p>
+table and the suggestion with its reasons are in <code>sepi_misc(object, "qc")</code>.
+With <code>method = "density"</code> it also holds <code>valleys</code> (one row per valley:
+sample, counts, ratio, kept, reason) and <code>density</code> (per sample, the
+density curve, its peaks and valleys, used by <code><a href="sepi_plot_depth.html">sepi_plot_depth()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Depth groups.</strong> Per value of <code>group_by</code> (sample), on log10 of the counts
 summed over marks:</p><ul><li><p><code>method = "density"</code>: cuts at the minima of a kernel density estimate
-between its peaks. A peak must hold at least <code>min_mode_frac</code> of the
-barcodes, and a minimum must be lower than <code>valley_ratio</code> times the lower
-of its two neighbouring peaks; otherwise neighbouring groups are merged.</p></li>
+between its peaks (the valleys). A valley becomes a cut when its density is
+at most <code>valley_ratio</code> times the lower of its two neighbouring peaks and
+each side holds at least <code>min_mode_frac</code> of the barcodes. Otherwise it is
+dropped and the two groups are merged; valleys are dropped one at a time,
+the shallowest first. Every valley, with its counts, ratio and whether
+(and why) it was dropped, is printed and stored, and <code><a href="sepi_plot_depth.html">sepi_plot_depth()</a></code>
+draws them on the density curve. A dropped valley between two clear peaks
+(e.g. a background peak cut short by the pipeline's whitelist) can be used
+as a manual cut in <code><a href="sepi_select_cells.html">sepi_select_cells()</a></code>, or <code>valley_ratio</code> raised.</p></li>
 <li><p><code>method = "gmm"</code>: a Gaussian mixture (mclust, 1 to 5 components chosen by
 BIC); cuts where the most probable component changes.</p></li>
 </ul><p>Groups are named by rank, <code>d1</code> (lowest) to <code>dK</code>. Barcodes above
@@ -171,6 +182,14 @@ group only, everything is suggested, with a warning.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sepi_simulate.html">sepi_simulate</a></span><span class="op">(</span>n_barcodes <span class="op">=</span> <span class="fl">600</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">sepi_qc</span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Scoring enrichment for 6 marks</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Valleys of the depth density (counts summed over marks). ratio = density at the valley / lower neighbouring peak; a valley is a cut when ratio &lt;= valley_ratio (0.9) and both sides hold &gt;= min_mode_frac (0.02) of the barcodes:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  group counts ratio      reason</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S1    355  0.90        kept</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S1    954  0.74        kept</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S2    379  0.98 too shallow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S2   1053  0.60        kept</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S3    243  0.85        kept</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S3    870  0.38        kept</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Depth groups, barcodes, suggestion and scaled enrichment per mark:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  group depth_group  n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     S1          d1 71     FALSE    0.00     0.00     0.00    0.00    0.00</span>

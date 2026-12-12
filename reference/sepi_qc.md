@@ -54,8 +54,10 @@ sepi_qc(
 
 - valley_ratio:
 
-  A density minimum separates two groups only when it is below this
-  fraction of the lower neighbouring peak (`method = "density"`).
+  A valley separates two groups only when its density is at most this
+  fraction of the lower neighbouring peak (`method = "density"`). Higher
+  values accept shallower valleys (0.9: the valley must be at least a
+  tenth below the lower peak).
 
 - top_frac:
 
@@ -90,7 +92,11 @@ sepi_qc(
 The object with the metadata columns `nCount_total`, `qc_depth_group`,
 `qc_suggested`, `qc_frac_<mark>` (share of the cell's counts) and
 `qc_enrich_<mark>`. The cuts (log10), tail cuts, enrichment table and
-the suggestion with its reasons are in `sepi_misc(object, "qc")`.
+the suggestion with its reasons are in `sepi_misc(object, "qc")`. With
+`method = "density"` it also holds `valleys` (one row per valley:
+sample, counts, ratio, kept, reason) and `density` (per sample, the
+density curve, its peaks and valleys, used by
+[`sepi_plot_depth()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_plot_depth.md)).
 
 ## Details
 
@@ -98,10 +104,19 @@ the suggestion with its reasons are in `sepi_misc(object, "qc")`.
 counts summed over marks:
 
 - `method = "density"`: cuts at the minima of a kernel density estimate
-  between its peaks. A peak must hold at least `min_mode_frac` of the
-  barcodes, and a minimum must be lower than `valley_ratio` times the
-  lower of its two neighbouring peaks; otherwise neighbouring groups are
-  merged.
+  between its peaks (the valleys). A valley becomes a cut when its
+  density is at most `valley_ratio` times the lower of its two
+  neighbouring peaks and each side holds at least `min_mode_frac` of the
+  barcodes. Otherwise it is dropped and the two groups are merged;
+  valleys are dropped one at a time, the shallowest first. Every valley,
+  with its counts, ratio and whether (and why) it was dropped, is
+  printed and stored, and
+  [`sepi_plot_depth()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_plot_depth.md)
+  draws them on the density curve. A dropped valley between two clear
+  peaks (e.g. a background peak cut short by the pipeline's whitelist)
+  can be used as a manual cut in
+  [`sepi_select_cells()`](https://sebastian-gregoricchio.github.io/scEpiplex/reference/sepi_select_cells.md),
+  or `valley_ratio` raised.
 
 - `method = "gmm"`: a Gaussian mixture (mclust, 1 to 5 components chosen
   by BIC); cuts where the most probable component changes.
@@ -133,6 +148,14 @@ With one depth group only, everything is suggested, with a warning.
 sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
 sim <- sepi_qc(sim)
 #> Scoring enrichment for 6 marks
+#> Valleys of the depth density (counts summed over marks). ratio = density at the valley / lower neighbouring peak; a valley is a cut when ratio <= valley_ratio (0.9) and both sides hold >= min_mode_frac (0.02) of the barcodes:
+#>  group counts ratio      reason
+#>     S1    355  0.90        kept
+#>     S1    954  0.74        kept
+#>     S2    379  0.98 too shallow
+#>     S2   1053  0.60        kept
+#>     S3    243  0.85        kept
+#>     S3    870  0.38        kept
 #> Depth groups, barcodes, suggestion and scaled enrichment per mark:
 #>  group depth_group  n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
 #>     S1          d1 71     FALSE    0.00     0.00     0.00    0.00    0.00

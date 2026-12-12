@@ -127,6 +127,11 @@ clumps. A group’s number says where it sits, not whether it is cells:
 that is what the suggestion decides.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sepi_qc.html">sepi_qc</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  group counts ratio      reason</span></span>
+<span><span class="co">#&gt;     S1    268  0.83        kept</span></span>
+<span><span class="co">#&gt;     S1    928  0.41        kept</span></span>
+<span><span class="co">#&gt;     S2    312  0.91 too shallow</span></span>
+<span><span class="co">#&gt;     S2    937  0.50        kept</span></span>
 <span><span class="co">#&gt;  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3</span></span>
 <span><span class="co">#&gt;     S1          d1 116     FALSE    0.00     0.00     0.00    0.00    0.00</span></span>
 <span><span class="co">#&gt;     S1          d2 102      TRUE    0.99     1.03     0.95    0.99    1.01</span></span>

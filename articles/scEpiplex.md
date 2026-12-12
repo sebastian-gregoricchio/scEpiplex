@@ -63,6 +63,11 @@ that is what the suggestion decides.
 ``` r
 
 obj <- sepi_qc(obj)
+#>  group counts ratio      reason
+#>     S1    268  0.83        kept
+#>     S1    928  0.41        kept
+#>     S2    312  0.91 too shallow
+#>     S2    937  0.50        kept
 #>  group depth_group   n suggested H3K27ac H3K27me3 H3K36me3 H3K4me1 H3K4me3
 #>     S1          d1 116     FALSE    0.00     0.00     0.00    0.00    0.00
 #>     S1          d2 102      TRUE    0.99     1.03     0.95    0.99    1.01

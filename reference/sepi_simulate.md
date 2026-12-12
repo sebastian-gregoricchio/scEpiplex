@@ -142,7 +142,7 @@ dir <- file.path(tempdir(), "sim_example")
 sim <- sepi_simulate(n_barcodes = 600, mid_tier = "background", outdir = dir)
 #> Simulating 3 cell states x 6 marks over 6000 bins
 #> 519 of 600 barcodes with at least 100 counts
-#> Writing an epidex-style folder to /tmp/Rtmp4fP4cb/sim_example
+#> Writing an epidex-style folder to /tmp/RtmpPGoK6e/sim_example
 list.files(dir, recursive = TRUE)
 #>  [1] "outs/toy/cells/SIM001.epi.cells.txt"                          
 #>  [2] "outs/toy/fragments/SIM001__H3K27ac__all.fragments.tsv.gz"     
