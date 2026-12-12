@@ -42,6 +42,11 @@ test_that("the depth plot draws the density with its peaks and valleys", {
   expect_no_error(ggplot2::ggplot_build(p))
   p0 <- sepi_plot_depth(obj, density = FALSE)[[1]]
   expect_false(any(c("GeomLine", "GeomPoint") %in% geoms(p0)))
+  # min_height = 1 keeps only the highest peak
+  p1 <- sepi_plot_depth(obj, min_height = 1)[[1]]
+  red <- which(vapply(p1$layers, function(l) identical(l$aes_params$colour, "#B2182B"), logical(1)))
+  expect_length(red, 1L)
+  expect_equal(nrow(ggplot2::layer_data(p1, red)), 1L)
   # without stored modes (method = "gmm" or an older object) the plot is a plain histogram
   old <- obj
   old@misc$scEpiplex$qc$density <- NULL

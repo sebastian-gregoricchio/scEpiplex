@@ -54,7 +54,7 @@ Each colour is a depth group, and the dashed lines are the cuts between them.
 `sepi_qc()` puts every barcode in a depth group, stored in the metadata column `qc_depth_group`:
 
 - **`d1`, `d2`, `d3`, ...** are the peaks found in the sample's depth distribution, numbered from the lowest depth upwards: `d1` holds the barcodes with the fewest counts. The group with the highest number is the sample's **top group**, which serves as the reference for the enrichment (next section).
-- **`tail`** holds the barcodes above the tail cut: median + 3 x MAD (`mad_k`) of log10 counts, computed over the groups suggested as cells. These barcodes have far more reads than a typical cell, as doublets and clumps of nuclei do, and they are never suggested.
+- **`tail`** holds the barcodes above the tail cut: median + 3 x MAD (`mad_k`) of log10 counts of the highest depth group suggested as cells. These barcodes have far more reads than the cells of that group, as clumps of nuclei and the deepest doublets do, and they are never suggested. The cut is computed on one group because several groups together spread over a wide range and would put it far above the cells. Doublets whose counts lie within the spread of single cells cannot be found from depth.
 
 A group's number says only where it sits on the depth axis, not what it is. Whether a group is made of cells is decided by its enrichment, not by its rank. The groups are found in each sample separately, so two samples can have a different number of groups, and `d2` of one sample need not be the same kind of group as `d2` of another. The metadata column `qc_suggested` is `TRUE` for the barcodes of the groups suggested as cells.
 
@@ -118,7 +118,7 @@ Accept the suggestion, or state your own choice. `sepi_select_cells()` writes th
 - `pass`: kept;
 - `group_not_kept`: in a depth group you did not keep;
 - `below_cut`: under your own lower cut (with `cuts =`);
-- `tail`: above the tail cut, recomputed on the groups you kept;
+- `tail`: above the tail cut, recomputed on the highest of the groups you kept;
 - `zero_counts`: no counts in at least one mark. These are always removed, because the per-mark LSI needs counts in every mark.
 
 ```{r decide}

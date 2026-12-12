@@ -20,8 +20,11 @@
 #'   BIC); cuts where the most probable component changes.
 #'
 #' Groups are named by rank, `d1` (lowest) to `dK`. Barcodes above
-#' median + `mad_k` x MAD of log10 counts within the suggested groups form the
-#' group `tail` (doublets, clumps).
+#' median + `mad_k` x MAD of log10 counts of the highest suggested depth group
+#' form the group `tail` (clumps, and doublets with the most counts). The cut is
+#' computed on one depth group: over several groups the spread would put it far
+#' above the cells. Doublets within the spread of single cells are not found by
+#' depth.
 #'
 #' **Enrichment.** For each mark, a barcode's share of counts in the top
 #' `top_frac` bins of the pseudobulk of the sample's highest-depth group. A
@@ -137,11 +140,11 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
             ": all of its barcodes are suggested. Check sepi_plot_depth().", call. = FALSE)
   }
 
-  # tail cut per sample, from the suggested groups
+  # tail cut per sample, from the highest suggested depth group
   tail_cut <- vapply(names(groups), function(g) {
     keep_lv <- suggestion$depth_group[suggestion$group == g & suggestion$suggested]
     cg <- groups[[g]]
-    .tail_cut(lx[cg][depth[cg] %in% keep_lv], mad_k)
+    .tail_cut_top(lx[cg], depth[cg], keep_lv, mad_k)
   }, numeric(1))
   for (g in names(groups)) {
     cg <- groups[[g]]
@@ -283,6 +286,18 @@ sepi_qc <- function(object, group_by = "sample", method = c("density", "gmm"),
   x <- x[is.finite(x)]
   if (length(x) < 3L) return(Inf)
   stats::median(x) + mad_k * stats::mad(x)
+}
+
+# Tail cut of the highest of the kept depth groups (`keep_levels`, e.g.
+# c("d2", "d3")), from the barcodes' log10 counts `lx` and groups `depth`. It is
+# computed on one depth group: over several groups the spread of log10 counts
+# would put the cut far above the cells of the top group.
+.tail_cut_top <- function(lx, depth, keep_levels, mad_k) {
+  lvl <- suppressWarnings(as.integer(sub("^d", "", depth)))
+  keep_lvl <- suppressWarnings(as.integer(sub("^d", "", keep_levels)))
+  keep_lvl <- keep_lvl[!is.na(keep_lvl)]
+  if (!length(keep_lvl)) return(Inf)
+  .tail_cut(lx[!is.na(lvl) & lvl == max(keep_lvl)], mad_k)
 }
 
 .print_suggestion <- function(scores, suggestion, valleys = NULL, params = NULL) {

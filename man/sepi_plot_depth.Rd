@@ -4,7 +4,13 @@
 \alias{sepi_plot_depth}
 \title{Counts per barcode, with depth groups and cuts}
 \usage{
-sepi_plot_depth(object, bins = 80, density = TRUE, label_valleys = FALSE)
+sepi_plot_depth(
+  object,
+  bins = 80,
+  density = TRUE,
+  label_valleys = FALSE,
+  min_height = 0.02
+)
 }
 \arguments{
 \item{object}{A Seurat object (after \code{\link[=sepi_qc]{sepi_qc()}} for groups and cuts).}
@@ -15,6 +21,9 @@ sepi_plot_depth(object, bins = 80, density = TRUE, label_valleys = FALSE)
 \code{\link[=sepi_qc]{sepi_qc()}} stored them (\code{method = "density"}).}
 
 \item{label_valleys}{Write the counts of each valley below its dot.}
+
+\item{min_height}{Peaks and dropped valleys lower than this fraction of the
+highest peak are not drawn.}
 }
 \value{
 A \link[=sepi_plots-class]{sepi_plots} object, one plot per sample.
@@ -33,6 +42,8 @@ for \code{valley_ratio}, or leaving a group below \code{min_mode_frac}). The rat
 reason of each valley are in \code{sepi_misc(object, "qc")$valleys}. A dropped
 valley between two clear peaks is a candidate for a manual cut in
 \code{\link[=sepi_select_cells]{sepi_select_cells()}}; \code{label_valleys = TRUE} writes its counts below it.
+Peaks and dropped valleys lower than \code{min_height} times the highest peak
+(made by a few outlier barcodes) are not drawn; kept valleys always are.
 }
 \examples{
 sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)

@@ -56,6 +56,23 @@ test_that("the cut finders behave", {
   expect_equal(scEpiplex:::.merge_small(c(rep(1, 99), 5), cuts = 3, min_frac = 0.02), numeric(0))
 })
 
+test_that("the tail cut comes from the highest kept depth group", {
+  set.seed(1)
+  lx <- c(rnorm(500, 2.7, 0.15), rnorm(500, 3.8, 0.15))
+  depth <- rep(c("d1", "d2"), each = 500)
+  top <- scEpiplex:::.tail_cut_top(lx, depth, c("d1", "d2"), 3)
+  expect_equal(top, scEpiplex:::.tail_cut(lx[501:1000], 3))
+  expect_lt(top, scEpiplex:::.tail_cut(lx, 3))
+  expect_equal(scEpiplex:::.tail_cut_top(lx, depth, "d1", 3), scEpiplex:::.tail_cut(lx[1:500], 3))
+  expect_equal(scEpiplex:::.tail_cut_top(lx, depth, character(0), 3), Inf)
+  # sepi_qc and sepi_select_cells agree on the suggested groups
+  obj <- sepi_qc(sim, verbose = FALSE)
+  qc <- sepi_misc(obj, "qc")
+  a <- sepi_select_cells(obj, keep = "suggested", verbose = FALSE)
+  ap <- sepi_misc(a, "qc")$applied$table
+  expect_equal(ap$upper, unname(qc$tail_cut[ap$group]))
+})
+
 test_that("the density finder reports its peaks and every valley with its ratio", {
   set.seed(1)
   x <- c(rnorm(300, 2, 0.15), rnorm(300, 3.5, 0.15))

@@ -50,19 +50,24 @@
 #' reason of each valley are in `sepi_misc(object, "qc")$valleys`. A dropped
 #' valley between two clear peaks is a candidate for a manual cut in
 #' [sepi_select_cells()]; `label_valleys = TRUE` writes its counts below it.
+#' Peaks and dropped valleys lower than `min_height` times the highest peak
+#' (made by a few outlier barcodes) are not drawn; kept valleys always are.
 #'
 #' @param object A Seurat object (after [sepi_qc()] for groups and cuts).
 #' @param bins Number of histogram bins.
 #' @param density Draw the density curve with its peaks and valleys, when
 #'   [sepi_qc()] stored them (`method = "density"`).
 #' @param label_valleys Write the counts of each valley below its dot.
+#' @param min_height Peaks and dropped valleys lower than this fraction of the
+#'   highest peak are not drawn.
 #' @return A [sepi_plots][sepi_plots-class] object, one plot per sample.
 #' @examples
 #' sim <- sepi_simulate(n_barcodes = 600, verbose = FALSE)
 #' sim <- sepi_qc(sim, verbose = FALSE)
 #' sepi_plot_depth(sim, label_valleys = TRUE)
 #' @export
-sepi_plot_depth <- function(object, bins = 80, density = TRUE, label_valleys = FALSE) {
+sepi_plot_depth <- function(object, bins = 80, density = TRUE, label_valleys = FALSE,
+                            min_height = 0.02) {
   .check_seurat(object)
   f <- .qc_frame(object)
   df <- f$df
@@ -73,7 +78,7 @@ sepi_plot_depth <- function(object, bins = 80, density = TRUE, label_valleys = F
     ggplot2::ggplot(d, ggplot2::aes(x = .data$total, fill = .data$depth)) +
       ggplot2::geom_histogram(bins = bins, colour = NA) +
       .cut_lines(f$qc, g) +
-      .density_layers(modes[[g]], d$total, bins, label_valleys) +
+      .density_layers(modes[[g]], d$total, bins, label_valleys, min_height) +
       ggplot2::scale_x_log10() +
       ggplot2::scale_fill_manual(values = cols, drop = FALSE) +
       ggplot2::labs(title = g, x = "counts per barcode (all marks)", y = "barcodes",
@@ -90,7 +95,7 @@ sepi_plot_depth <- function(object, bins = 80, density = TRUE, label_valleys = F
 # computed from x the bin width ggplot2 uses for `bins` bins (range / (bins - 1))
 # to match the histogram's counts. It is drawn over the range of those barcodes,
 # so on an object subset after QC it also shows the barcodes removed.
-.density_layers <- function(mode, total, bins, label_valleys = FALSE) {
+.density_layers <- function(mode, total, bins, label_valleys = FALSE, min_height = 0.02) {
   if (is.null(mode) || is.null(mode$density)) return(list())
   lx <- log10(total[is.finite(total) & total > 0])
   if (length(lx) < 2L || diff(range(lx)) == 0) return(list())
@@ -111,6 +116,16 @@ sepi_plot_depth <- function(object, bins = 80, density = TRUE, label_valleys = F
   if (is.null(dens)) return(list())
   peaks <- in_range(mode$peaks)
   valleys <- in_range(mode$valleys)
+  # hide the tiny peaks of a few outlier barcodes, and the dropped valleys next to them
+  top <- if (!is.null(peaks)) max(peaks$y) else max(dens$y)
+  if (!is.null(peaks)) {
+    peaks <- peaks[peaks$y >= min_height * top, , drop = FALSE]
+    if (!nrow(peaks)) peaks <- NULL
+  }
+  if (!is.null(valleys)) {
+    valleys <- valleys[valleys$kept | valleys$y >= min_height * top, , drop = FALSE]
+    if (!nrow(valleys)) valleys <- NULL
+  }
   aes_xy <- ggplot2::aes(x = .data$counts, y = .data$y)
   out <- list(ggplot2::geom_line(data = dens, mapping = aes_xy, inherit.aes = FALSE,
                                  colour = "grey15", linewidth = 0.4))

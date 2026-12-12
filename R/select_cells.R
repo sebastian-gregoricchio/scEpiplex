@@ -7,7 +7,8 @@
 #' `keep` has no default, so the choice is always stated: name the depth groups
 #' to keep, give your own cuts, or write `keep = "suggested"` to accept the
 #' suggestion of [sepi_qc()]. The `tail` cut (median + `mad_k` x MAD of log10
-#' counts) is recomputed on the kept cells of each sample. Barcodes with zero
+#' counts) is recomputed for each sample on the highest depth group among the
+#' kept barcodes (with `cuts`: above the lower cut). Barcodes with zero
 #' counts in any mark are always excluded, because the per-mark LSI cannot use
 #' them.
 #'
@@ -67,7 +68,7 @@ sepi_select_cells <- function(object, keep, cuts = NULL, mad_k = NULL, verbose =
       sel <- grp == g
       lower[g] <- log10(cl[[g]][1])
       up <- if (length(cl[[g]]) > 1L && is.finite(cl[[g]][2])) log10(cl[[g]][2]) else
-        .tail_cut(lx[sel & lx >= lower[g]], mad_k)
+        .tail_cut_top(lx[sel], base[sel], unique(base[sel & lx >= lower[g]]), mad_k)
       upper[g] <- up
       in_range[sel] <- lx[sel] >= lower[g]
     }
@@ -78,7 +79,7 @@ sepi_select_cells <- function(object, keep, cuts = NULL, mad_k = NULL, verbose =
     in_group <- vapply(seq_along(cells), function(i) base[i] %in% kl[[grp[i]]], logical(1))
     for (g in lv) {
       sel <- grp == g
-      upper[g] <- .tail_cut(lx[sel & in_group], mad_k)
+      upper[g] <- .tail_cut_top(lx[sel], base[sel], kl[[g]], mad_k)
       kept_levels <- sort(as.integer(sub("^d", "", kl[[g]])))
       ct <- qc$cuts[[g]]
       if (length(kept_levels) && kept_levels[1] > 1L && length(ct) >= kept_levels[1] - 1L) {

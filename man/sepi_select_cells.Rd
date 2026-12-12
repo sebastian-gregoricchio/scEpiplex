@@ -39,7 +39,8 @@ Applies your choice after \code{\link[=sepi_qc]{sepi_qc()}} and writes it to the
 \code{keep} has no default, so the choice is always stated: name the depth groups
 to keep, give your own cuts, or write \code{keep = "suggested"} to accept the
 suggestion of \code{\link[=sepi_qc]{sepi_qc()}}. The \code{tail} cut (median + \code{mad_k} x MAD of log10
-counts) is recomputed on the kept cells of each sample. Barcodes with zero
+counts) is recomputed for each sample on the highest depth group among the
+kept barcodes (with \code{cuts}: above the lower cut). Barcodes with zero
 counts in any mark are always excluded, because the per-mark LSI cannot use
 them.
 }
